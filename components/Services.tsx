@@ -2,17 +2,13 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/LocalizedLink';
 import { ArrowRight, MessageCircle, Coffee, Home } from 'lucide-react';
-import { useLang } from '@/contexts/LanguageContext';
-import {
-  DeLonghiLogo, JuraLogo, NespressoLogo, SaecoLogo, PhilipsLogo, SiemensLogo, KrupsLogo, MelittaLogo,
-  NuovaSimonelliLogo, LaMarzoccoLogo, GaggiaLogo, ECMLogo, LelitLogo, RocketEspressoLogo, BezzeraLogo,
-  EspressoBadge, AutomaticBadge, CapsuleBadge,
-} from './BrandLogos';
-import { HOUSEHOLD_KEYS, SERVICE_META } from './ServiceMeta';
+import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
+import { BrandLogo, EspressoBadge, AutomaticBadge, CapsuleBadge } from './BrandLogos';
+import { serviceMeta } from './ServiceMeta';
+import { servicePath } from '@/lib/site';
 
-const wa = (msg: string) => `https://wa.me/37455721777?text=${encodeURIComponent(msg)}`;
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -23,7 +19,11 @@ const fadeUp = {
 };
 
 export default function Services() {
-  const { t } = useLang();
+  const { t, lang, products } = useLang();
+  const featured = products.find(({ legacyKey }) => legacyKey === 'coffeeMachine');
+  const featuredEntry = featured?.translations[lang];
+  const household = products.filter(({ id }) => id !== featured?.id);
+  const wa = useWhatsApp();
 
   return (
     <section id="services" className="py-24 lg:py-32 relative overflow-hidden">
@@ -87,27 +87,28 @@ export default function Services() {
         </motion.div>
 
         {/* ─── Household Appliances grid — FIRST ─── */}
-        <div className="mb-16">
+        {household.length > 0 && <div className="mb-16">
           <h3 className="text-lg font-bold text-gray-900 mb-5">{t.services.other_title}</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {HOUSEHOLD_KEYS.map((key, i) => {
-              const svc = t.services_list[key];
-              const meta = SERVICE_META[key];
+            {household.map((product, i) => {
+              const svc = product.translations[lang];
+              const meta = serviceMeta(product.legacyKey);
               const Icon = meta.icon;
               return (
                 <motion.div
-                  key={svc.slug}
+                  key={product.id}
                   custom={i} initial="hidden" whileInView="show"
                   viewport={{ once: true }} variants={fadeUp}
                 >
                   <Link
-                    href={`/services/${svc.slug}`}
+                    href={servicePath(product.slug)}
                     className="group relative rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl hover:border-transparent hover:-translate-y-1 transition-all duration-300 bg-white block"
                     aria-label={svc.name}
                   >
                     <div className="relative h-48 overflow-hidden">
                       <Image
-                        src={meta.image}
+                        src={product.image}
+                        unoptimized={product.image.startsWith('/api/public/media/')}
                         alt={svc.name}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -122,6 +123,7 @@ export default function Services() {
                     </div>
                     <div className="p-4">
                       <h4 className="font-bold text-gray-900 text-sm leading-tight">{svc.name}</h4>
+                      {product.price && <p className="mt-1 text-sm text-gray-600">{product.price}</p>}
                       <p className={`${meta.accentText} text-xs mt-1 font-semibold flex items-center gap-1`}>
                         {t.services.featured_cta} <ArrowRight className="w-3 h-3" />
                       </p>
@@ -131,18 +133,19 @@ export default function Services() {
               );
             })}
           </div>
-        </div>
+        </div>}
 
         {/* ─── Featured: Coffee Machine ─── */}
-        <motion.div
+        {featured && featuredEntry && <motion.div
           initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }} transition={{ duration: 0.7 }}
           className="relative rounded-3xl overflow-hidden bg-[#080808]"
         >
           <div className="absolute inset-0">
             <Image
-              src="https://i.pinimg.com/736x/17/e7/60/17e760ac71b414e1bcb1b298ced1ae9c.jpg"
-              alt="Coffee machine repair"
+              src={featured.image}
+              unoptimized={featured.image.startsWith('/api/public/media/')}
+              alt={featuredEntry.name}
               fill className="object-cover opacity-35"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/75 to-black/30" />
@@ -157,33 +160,14 @@ export default function Services() {
               </div>
 
               <h3 className="text-4xl lg:text-5xl font-black text-white mb-4 leading-tight">
-                {t.services.featured_title}
-                <br />
-                <span className="text-blue-400">{t.services.featured_accent}</span>
+                {featuredEntry.name}
               </h3>
 
-              <p className="text-white/60 text-lg mb-8 leading-relaxed">{t.services.featured_desc}</p>
+              <p className="text-white/60 text-lg mb-8 leading-relaxed">{featuredEntry.description}</p>
 
-              {/* Brand logos */}
-              <div className="flex flex-wrap items-center gap-2 mb-3">
-                <DeLonghiLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <JuraLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <NespressoLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <SaecoLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <PhilipsLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <SiemensLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-              </div>
-              <div className="flex flex-wrap items-center gap-2 mb-8">
-                <KrupsLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <MelittaLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <NuovaSimonelliLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <LaMarzoccoLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <GaggiaLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <ECMLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <LelitLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <RocketEspressoLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-                <BezzeraLogo className="h-7 opacity-90 hover:opacity-100 transition-opacity" dark />
-              </div>
+              {featuredEntry.brands.length > 0 && <div className="mb-8 flex flex-wrap items-center gap-2">
+                {featuredEntry.brands.map((brand, i) => <BrandLogo key={i} brand={brand} className="h-7" dark />)}
+              </div>}
 
               <div className="flex flex-wrap gap-2 mb-8">
                 <EspressoBadge className="h-8" />
@@ -193,14 +177,14 @@ export default function Services() {
 
               <div className="flex flex-wrap gap-3">
                 <Link
-                  href="/services/coffee-machine"
+                  href={servicePath(featured.slug)}
                   className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-7 py-3.5 rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-blue-600/30 hover:shadow-xl hover:shadow-blue-600/40 transition-all duration-200 group"
                 >
                   {t.services.featured_cta}
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
                 <a
-                  href={wa(t.services_list.coffeeMachine.waMsg)}
+                  href={wa(featuredEntry.waMsg)}
                   target="_blank" rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 border-2 border-white/20 hover:border-green-400/50 bg-white/5 hover:bg-green-500/10 text-white px-7 py-3.5 rounded-xl font-semibold text-sm transition-all duration-200"
                 >
@@ -210,7 +194,7 @@ export default function Services() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </motion.div>}
       </div>
     </section>
   );

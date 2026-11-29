@@ -1,0 +1,15 @@
+# Combine with compose.yaml on servers with an existing Nginx TLS proxy.
+# Start only db, api and web. The base file's edge service is for standalone deployments.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${PG_TUNNEL_PORT:-15432}:5432"
+  api:
+    ports:
+      - "127.0.0.1:${API_PROXY_PORT:-18091}:8080"
+    environment:
+      DATABASE_URL: host=db port=5432 dbname=service911 user=service911_app sslmode=disable
+      PGPASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD}
+  web:
+    ports:
+      - "127.0.0.1:${WEB_PROXY_PORT:-13091}:3000"

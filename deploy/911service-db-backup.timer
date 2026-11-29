@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly 911 Service database backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Asia/Yerevan
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

@@ -1,42 +1,33 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { hy, en, ru, type Locale, type Lang } from '@/locales';
+import { createContext, useContext } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import type { Lang, Locale } from '@/locales';
+import { localPath, type Product, type Settings } from '@/lib/site';
 
-const locales = { hy, en, ru };
+type LanguageData = { lang: Lang; content: Locale; settings: Settings; products: Product[] };
+const LanguageContext = createContext<LanguageData | null>(null);
 
-interface LanguageContextType {
-  lang: Lang;
-  setLang: (l: Lang) => void;
-  t: Locale;
+export function LanguageProvider({ children, ...data }: LanguageData & { children: React.ReactNode }) {
+  return <LanguageContext.Provider value={data}>{children}</LanguageContext.Provider>;
 }
 
-const LanguageContext = createContext<LanguageContextType>({
-  lang: 'hy',
-  setLang: () => {},
-  t: hy,
-});
+export function useLang() {
+  const data = useContext(LanguageContext);
+  if (!data) throw new Error('LanguageProvider is required');
+  return { lang: data.lang, t: data.content, settings: data.settings, products: data.products };
+}
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>('hy');
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('911s_lang') as Lang;
-      if (saved && locales[saved]) setLangState(saved);
-    } catch {}
-  }, []);
-
-  const setLang = (l: Lang) => {
-    setLangState(l);
-    try { localStorage.setItem('911s_lang', l); } catch {}
+export function useSetLanguage() {
+  const pathname = usePathname();
+  const router = useRouter();
+  return (lang: Lang) => {
+    router.push(localPath(pathname, lang) + window.location.search + window.location.hash);
   };
-
-  return (
-    <LanguageContext.Provider value={{ lang, setLang, t: locales[lang] as Locale }}>
-      {children}
-    </LanguageContext.Provider>
-  );
 }
 
-export const useLang = () => useContext(LanguageContext);
+export function useWhatsApp() {
+  const { settings } = useLang();
+  return (message?: string) => 'https://wa.me/' + settings.whatsapp +
+    (message ? '?text=' + encodeURIComponent(message) : '');
+}

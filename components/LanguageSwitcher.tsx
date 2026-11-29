@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
-import { useLang } from '@/contexts/LanguageContext';
+import { useLang, useSetLanguage } from '@/contexts/LanguageContext';
 import type { Lang } from '@/locales';
 
 const langs: { code: Lang; label: string; native: string }[] = [
@@ -12,7 +12,8 @@ const langs: { code: Lang; label: string; native: string }[] = [
 ];
 
 export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
+  const setLang = useSetLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 

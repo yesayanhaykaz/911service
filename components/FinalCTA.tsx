@@ -3,11 +3,13 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { Phone, MessageCircle, ArrowRight, PackageCheck } from 'lucide-react';
-import { useLang } from '@/contexts/LanguageContext';
+import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
 import { usePhoneProps } from '@/hooks/useIsMobile';
 
 export default function FinalCTA() {
-  const { t } = useLang();
+  const { t, lang, products } = useLang();
+  const featured = products.find(({ legacyKey }) => legacyKey === 'coffeeMachine');
+  const wa = useWhatsApp();
   const phoneProps = usePhoneProps();
 
   return (
@@ -70,7 +72,7 @@ export default function FinalCTA() {
               </a>
               {/* WhatsApp: green border */}
               <a
-                href={`https://wa.me/37455721777?text=${encodeURIComponent(t.services_list.coffeeMachine.waMsg)}`}
+                href={wa(featured?.translations[lang].waMsg)}
                 target="_blank" rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2.5 border-2 border-white/15 hover:border-green-400/50 bg-white/[0.05] hover:bg-green-500/10 text-white px-8 py-4 rounded-xl font-semibold text-sm transition-all duration-200"
               >

@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the 911 Service PostgreSQL database
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/911service/current/deploy/backup-postgres.sh
+UMask=0077

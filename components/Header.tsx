@@ -1,13 +1,14 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
+import Link from '@/components/LocalizedLink';
 import Image from 'next/image';
+import { localPath, servicePath } from '@/lib/site';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Phone, ChevronDown, ArrowRight } from 'lucide-react';
-import { useLang } from '@/contexts/LanguageContext';
+import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
-import { SERVICE_KEYS, SERVICE_META } from './ServiceMeta';
+import { serviceMeta } from './ServiceMeta';
 import { usePhoneProps } from '@/hooks/useIsMobile';
 
 export default function Header() {
@@ -15,8 +16,9 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
-  const pathname = usePathname();
-  const { t } = useLang();
+  const pathname = localPath(usePathname(), 'hy');
+  const { t, lang, settings, products } = useLang();
+  const wa = useWhatsApp();
   const phoneProps = usePhoneProps();
   const isHero = pathname === '/';
   const servicesRef = useRef<HTMLDivElement>(null);
@@ -87,7 +89,7 @@ export default function Header() {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 group shrink-0">
               <div className="relative w-9 h-9 shrink-0 transition-transform group-hover:scale-105">
-                <Image src="/logo.jpg" alt="911 Service" fill className="object-contain rounded-lg" priority />
+                <Image src="/logo.jpg" alt={settings.businessName} fill className="object-contain rounded-lg" priority />
               </div>
               <div className="leading-none">
                 <span
@@ -95,9 +97,9 @@ export default function Header() {
                     isDark ? 'text-white' : 'text-gray-900'
                   }`}
                 >
-                  911 Service
+                  {settings.businessName}
                 </span>
-                <span className="text-blue-500 text-[10px] font-medium">Yerevan</span>
+                <span className="text-blue-500 text-[10px] font-medium">{settings.city}</span>
               </div>
             </Link>
 
@@ -135,7 +137,7 @@ export default function Header() {
                 </button>
 
                 {servicesOpen && (
-                  <div className="absolute left-0 top-full mt-3 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden py-2">
+                  <div className="absolute left-0 top-full mt-3 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 max-h-[55vh] overflow-y-auto py-2">
                     <Link
                       href="/services"
                       onClick={() => setServicesOpen(false)}
@@ -143,17 +145,18 @@ export default function Header() {
                     >
                       {t.nav.all_services}
                     </Link>
-                    {SERVICE_KEYS.map((key) => {
-                      const meta = SERVICE_META[key];
-                      const entry = t.services_list[key];
+                    {products.map((product) => {
+                      const meta = serviceMeta(product.legacyKey);
+                      const entry = product.translations[lang];
+                      const href = servicePath(product.slug);
                       const Icon = meta.icon;
                       return (
                         <Link
-                          key={key}
-                          href={`/services/${entry.slug}`}
+                          key={product.id}
+                          href={href}
                           onClick={() => setServicesOpen(false)}
                           className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors ${
-                            pathname === `/services/${entry.slug}`
+                            pathname === href
                               ? 'bg-gray-50 text-gray-900 font-semibold'
                               : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                           }`}
@@ -200,10 +203,10 @@ export default function Header() {
                 }`}
               >
                 <Phone className="w-4 h-4" />
-                {t.nav.phone}
+                {settings.phoneLabel}
               </a>
               <a
-                href={`https://wa.me/37455721777?text=${encodeURIComponent(t.nav.book)}`}
+                href={wa(t.nav.book)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-700 transition-all hover:shadow-lg hover:shadow-blue-500/25 hover:-translate-y-0.5"
@@ -248,11 +251,11 @@ export default function Header() {
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
             <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
               <div className="relative w-8 h-8 shrink-0">
-                <Image src="/logo.jpg" alt="911 Service" fill className="object-contain rounded-lg" />
+                <Image src="/logo.jpg" alt={settings.businessName} fill className="object-contain rounded-lg" />
               </div>
               <div className="leading-none">
-                <span className="font-bold text-sm text-gray-900 block leading-tight">911 Service</span>
-                <span className="text-blue-500 text-[10px] font-medium">Yerevan</span>
+                <span className="font-bold text-sm text-gray-900 block leading-tight">{settings.businessName}</span>
+                <span className="text-blue-500 text-[10px] font-medium">{settings.city}</span>
               </div>
             </Link>
             <button
@@ -294,7 +297,7 @@ export default function Header() {
 
                 <div
                   className={`overflow-hidden transition-all duration-300 ${
-                    mobileServicesOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
+                    mobileServicesOpen ? 'max-h-none opacity-100' : 'max-h-0 opacity-0'
                   }`}
                 >
                   <div className="mt-1 ml-3 pl-3 border-l-2 border-blue-100 space-y-0.5 pb-1">
@@ -305,17 +308,18 @@ export default function Header() {
                     >
                       {t.nav.all_services}
                     </Link>
-                    {SERVICE_KEYS.map((key) => {
-                      const meta = SERVICE_META[key];
-                      const entry = t.services_list[key];
+                    {products.map((product) => {
+                      const meta = serviceMeta(product.legacyKey);
+                      const entry = product.translations[lang];
+                      const href = servicePath(product.slug);
                       const Icon = meta.icon;
                       return (
                         <Link
-                          key={key}
-                          href={`/services/${entry.slug}`}
+                          key={product.id}
+                          href={href}
                           onClick={() => setMobileOpen(false)}
                           className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-colors ${
-                            pathname === `/services/${entry.slug}`
+                            pathname === href
                               ? 'bg-gray-100 text-gray-900 font-semibold'
                               : 'text-gray-600 hover:bg-gray-50'
                           }`}
@@ -358,10 +362,10 @@ export default function Header() {
               className="flex items-center justify-center gap-2 bg-gray-50 border border-gray-200 text-gray-800 px-3 py-3.5 rounded-xl text-sm font-semibold hover:bg-gray-100 transition-colors"
             >
               <Phone className="w-4 h-4 text-blue-600 shrink-0" />
-              <span className="truncate">{t.nav.phone}</span>
+              <span className="truncate">{settings.phoneLabel}</span>
             </a>
             <a
-              href={`https://wa.me/37455721777?text=${encodeURIComponent(t.nav.book)}`}
+              href={wa(t.nav.book)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 bg-blue-600 text-white px-3 py-3.5 rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors"

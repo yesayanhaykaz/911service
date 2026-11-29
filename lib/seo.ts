@@ -1,0 +1,75 @@
+import type { Metadata } from 'next';
+import type { Lang, Locale } from '@/locales';
+import { defaults } from './seo-defaults';
+import { languages, localPath, pages, servicePath, siteURL, type Product, type SEO, type Settings } from './site';
+
+const ogLocales = { hy: 'hy_AM', ru: 'ru_RU', en: 'en_US' };
+
+export function pageURL(page: string, locale: Lang) {
+  const path = page.startsWith('services.') ? servicePath(page.slice('services.'.length)) : pages[page];
+  return new URL(localPath(path, locale), siteURL).href;
+}
+export function pageSEO(rows: SEO[], page: string, locale: Lang) {
+  return rows.find((row) => row.page === page && row.locale === locale);
+}
+export function isIndexable(row: SEO | undefined, settings: Settings) {
+  return settings.siteIndexable && !row?.noindex;
+}
+function validURL(value?: string) {
+  if (!value) return undefined;
+  try { return new URL(value, siteURL).href; }
+  catch { return undefined; }
+}
+
+export function canonicalURL(page: string, locale: Lang, row?: SEO) {
+  return validURL(row?.canonical) || pageURL(page, locale);
+}
+export function alternates(page: string, rows: SEO[], settings: Settings, redirects: ReadonlySet<string>) {
+  const urls: Record<string, string> = {};
+  for (const locale of languages) {
+    const row = pageSEO(rows, page, locale);
+    const url = pageURL(page, locale);
+    if (!redirects.has(url) && isIndexable(row, settings) && canonicalURL(page, locale, row) === url) {
+      urls[locale] = url;
+    }
+  }
+  if (urls.hy) urls['x-default'] = urls.hy;
+  return urls;
+}
+
+export function metadataFor(page: string, locale: Lang, t: Locale, s: Settings, rows: SEO[], redirects: ReadonlySet<string>, product?: Product): Metadata {
+  const row = pageSEO(rows, page, locale);
+  const detail = product?.translations[locale];
+  const section = page === 'about' ? t.about : page === 'contact' ? t.contact : page === 'pricing' ? t.pricing : t.services;
+  const localizedTitle = detail ? detail.name :
+    page === 'home' ? [t.hero.title_line1, t.hero.title_line2].join(' ') :
+      [section.title, section.title_accent, 'title_end' in section ? section.title_end : ''].filter(Boolean).join(' ');
+  const localizedDescription = detail?.description || (page === 'home' ? t.hero.subtitle : section.subtitle);
+  const original = defaults[page];
+  const title = row?.title || (!product && locale === 'en' && typeof original?.title === 'string' ?
+    original.title : localizedTitle + ' | ' + s.businessName);
+  const description = row?.description || (!product && locale === 'en' && original?.description) || localizedDescription;
+  const canonical = canonicalURL(page, locale, row);
+  const index = isIndexable(row, s);
+  const alternateUrls = index && canonical === pageURL(page, locale) ? alternates(page, rows, s, redirects) : {};
+  const previewTitle = row?.ogTitle || title;
+  const previewDescription = row?.ogDescription || description;
+  const image = validURL(row?.ogImage) || validURL(product?.image) || new URL('/logo.jpg', siteURL).href;
+  return {
+    metadataBase: new URL(siteURL),
+    title: { absolute: title },
+    description,
+    keywords: original?.keywords,
+    alternates: { canonical, languages: alternateUrls },
+    robots: { index, follow: !row?.nofollow && index, googleBot: { index, follow: !row?.nofollow && index, 'max-image-preview': 'large' } },
+    openGraph: { type: 'website', title: previewTitle, description: previewDescription, url: canonical, siteName: s.businessName,
+      locale: ogLocales[locale], alternateLocale: languages.filter((other) => other !== locale && alternateUrls[other]).map((other) => ogLocales[other]),
+      images: [image] },
+    twitter: { card: 'summary_large_image', title: previewTitle, description: previewDescription, images: [image] },
+    icons: { icon: '/logo.jpg', apple: '/logo.jpg' },
+  };
+}
+
+export function jsonLd(value: object) {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}

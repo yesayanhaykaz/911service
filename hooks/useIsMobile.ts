@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useLang } from '@/contexts/LanguageContext';
 
 /**
  * Returns true when the user is on a mobile/touch device.
@@ -31,7 +32,8 @@ export function useIsMobile(): boolean {
  */
 export function usePhoneProps(): { href: string; download?: boolean } {
   const isMobile = useIsMobile();
+  const { settings } = useLang();
   return isMobile
     ? { href: '/vardan-contact.vcf', download: true }
-    : { href: 'tel:+37455721777' };
+    : { href: 'tel:' + settings.phone };
 }

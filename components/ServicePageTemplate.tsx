@@ -3,19 +3,13 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { MessageCircle, CheckCircle, ArrowRight, Star, PowerOff, Thermometer, Volume2, Droplets, Zap, HelpCircle } from 'lucide-react';
-import { useLang } from '@/contexts/LanguageContext';
-import type { ServiceKey as LocaleServiceKey } from '@/locales';
+import PageHeading from '@/components/PageHeading';
+import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
+import type { Product } from '@/lib/site';
 import { BrandLogo } from '@/components/BrandLogos';
-import { SERVICE_META } from '@/components/ServiceMeta';
+import { serviceMeta } from '@/components/ServiceMeta';
 import { usePhoneProps } from '@/hooks/useIsMobile';
 import { Phone } from 'lucide-react';
-
-interface ServicePageProps {
-  serviceKey: LocaleServiceKey;
-  heroImage: string;
-}
-
-const wa = (msg: string) => `https://wa.me/37455721777?text=${encodeURIComponent(msg)}`;
 
 const problemIcons = [PowerOff, Thermometer, Volume2, Droplets, Zap, HelpCircle];
 const problemColors = [
@@ -27,27 +21,23 @@ const problemColors = [
   { icon: 'text-gray-400',   bg: 'bg-gray-100',  border: 'border-gray-200' },
 ];
 
-export default function ServicePageTemplate({ serviceKey, heroImage }: ServicePageProps) {
-  const { t } = useLang();
+export default function ServicePageTemplate({ product }: { product: Product }) {
+  const { t, lang, settings } = useLang();
+  const wa = useWhatsApp();
   const phoneProps = usePhoneProps();
 
-  // Derive icon + accent from ServiceMeta — consistent with main page
-  const meta = SERVICE_META[serviceKey as keyof typeof SERVICE_META];
-  const Icon = meta?.icon;
-  const accentBg = meta?.accentBg ?? 'bg-blue-600';
-  const accentColor = meta?.accentText ?? 'text-blue-600';
-
+  const { icon: Icon, accentBg, accentText } = serviceMeta(product.legacyKey);
   const s = t.servicePages.shared;
-  const svc = t.servicePages[serviceKey];
-  const entry = t.services_list[serviceKey];
+  const svc = product.translations[lang];
 
   return (
     <div className="pt-20">
       {/* HERO */}
       <section className="relative h-[70vh] min-h-[500px] flex items-end overflow-hidden">
         <Image
-          src={heroImage}
-          alt={entry.name}
+          src={product.image}
+          unoptimized={product.image.startsWith('/api/public/media/')}
+          alt={svc.name}
           fill
           className="object-cover"
           priority
@@ -63,19 +53,18 @@ export default function ServicePageTemplate({ serviceKey, heroImage }: ServicePa
             className="max-w-2xl"
           >
             <div className="flex items-center gap-3 mb-4">
-              {Icon && (
-                <div className={`w-10 h-10 ${accentBg} rounded-xl flex items-center justify-center`}>
-                  <Icon className="w-5 h-5 text-white" />
-                </div>
-              )}
+              <div className={`w-10 h-10 ${accentBg} rounded-xl flex items-center justify-center`}>
+                <Icon className="w-5 h-5 text-white" />
+              </div>
               <span className="text-white/60 text-sm font-medium uppercase tracking-wider">
                 {svc.heroTagline}
               </span>
             </div>
-            <h1 className="text-5xl lg:text-7xl font-black text-white leading-tight tracking-tight mb-6">
-              {entry.name}
-            </h1>
+            <PageHeading className="text-5xl lg:text-7xl font-black text-white leading-tight tracking-tight mb-6">
+              {svc.name}
+            </PageHeading>
             <p className="text-white/70 text-lg mb-8 max-w-xl leading-relaxed">{svc.description}</p>
+            {product.price && <p className="mb-4 text-lg font-bold text-blue-300">{product.price}</p>}
 
             <div className="flex flex-wrap gap-3">
               <a
@@ -83,11 +72,11 @@ export default function ServicePageTemplate({ serviceKey, heroImage }: ServicePa
                 className="group flex items-center gap-2.5 bg-[#0f172a] border border-white/10 hover:border-blue-500/40 text-white px-7 py-4 rounded-xl font-bold text-sm tracking-wide shadow-xl hover:shadow-blue-900/40 hover:-translate-y-0.5 transition-all duration-200"
               >
                 <Phone className="w-4 h-4 text-blue-400" />
-                +374 55 721 777
+                {settings.phoneLabel}
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 text-blue-400" />
               </a>
               <a
-                href={wa(entry.waMsg)}
+                href={wa(svc.waMsg)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2.5 border-2 border-white/15 hover:border-green-400/50 bg-white/[0.05] hover:bg-green-500/10 text-white px-7 py-4 rounded-xl font-semibold text-sm transition-all duration-200"
@@ -101,7 +90,7 @@ export default function ServicePageTemplate({ serviceKey, heroImage }: ServicePa
       </section>
 
       {/* Common problems */}
-      <section className="py-20 bg-white">
+      {svc.problems.length > 0 && <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -136,13 +125,13 @@ export default function ServicePageTemplate({ serviceKey, heroImage }: ServicePa
             })}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* What we repair + Brands */}
-      <section className="py-20 bg-gray-50">
+      {(svc.repairTypes.length > 0 || svc.brands.length > 0) && <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 items-start">
-            <motion.div
+            {svc.repairTypes.length > 0 && <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -151,12 +140,12 @@ export default function ServicePageTemplate({ serviceKey, heroImage }: ServicePa
               <div className="space-y-3">
                 {svc.repairTypes.map((type, i) => (
                   <div key={i} className="flex items-center gap-3 p-4 bg-white rounded-xl border border-gray-100">
-                    <CheckCircle className={`w-5 h-5 ${accentColor} shrink-0`} />
+                    <CheckCircle className={`w-5 h-5 ${accentText} shrink-0`} />
                     <span className="text-gray-700 text-sm font-medium">{type}</span>
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </motion.div>}
 
             {svc.brands.length > 0 && (
               <motion.div
@@ -182,7 +171,7 @@ export default function ServicePageTemplate({ serviceKey, heroImage }: ServicePa
             )}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Bottom CTA */}
       <section className="py-20 bg-[#080808] relative overflow-hidden">
@@ -196,7 +185,7 @@ export default function ServicePageTemplate({ serviceKey, heroImage }: ServicePa
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-4xl font-black text-white mb-4">{entry.name}</h2>
+            <h2 className="text-4xl font-black text-white mb-4">{svc.name}</h2>
             <p className="text-white/50 text-lg mb-8">{s.ctaSubtitle}</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
@@ -208,7 +197,7 @@ export default function ServicePageTemplate({ serviceKey, heroImage }: ServicePa
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 text-blue-400" />
               </a>
               <a
-                href={wa(entry.waMsg)}
+                href={wa(svc.waMsg)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2.5 border-2 border-white/15 hover:border-green-400/50 bg-white/[0.05] hover:bg-green-500/10 text-white px-8 py-4 rounded-xl font-semibold text-sm transition-all duration-200"

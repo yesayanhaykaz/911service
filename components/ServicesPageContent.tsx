@@ -2,13 +2,14 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/LocalizedLink';
 import { ArrowRight, MessageCircle, PowerOff, Thermometer, Volume2, Droplets, Zap, HelpCircle, PackageCheck, Wrench, PackageOpen, Phone, Home } from 'lucide-react';
-import { useLang } from '@/contexts/LanguageContext';
-import { SERVICE_KEYS, SERVICE_META } from '@/components/ServiceMeta';
+import PageHeading from '@/components/PageHeading';
+import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
+import { serviceMeta } from '@/components/ServiceMeta';
+import { servicePath } from '@/lib/site';
 import { usePhoneProps } from '@/hooks/useIsMobile';
 
-const wa = (msg: string) => `https://wa.me/37455721777?text=${encodeURIComponent(msg)}`;
 
 const problemIcons = [PowerOff, Thermometer, Volume2, Droplets, Zap, HelpCircle];
 const problemColors = [
@@ -28,20 +29,24 @@ const pickupSteps = [
 ];
 
 export default function ServicesPage() {
-  const { t } = useLang();
+  const { t, lang, settings, products } = useLang();
+  const wa = useWhatsApp();
   const phoneProps = usePhoneProps();
 
-  const featured = SERVICE_META.coffeeMachine;
-  const featuredEntry = t.services_list.coffeeMachine;
-  const FeaturedIcon = featured.icon;
+  const featured = products.find(({ legacyKey }) => legacyKey === 'coffeeMachine');
+  const featuredEntry = featured?.translations[lang];
+  const featuredMeta = serviceMeta(featured?.legacyKey);
+  const FeaturedIcon = featuredMeta.icon;
+  const otherProducts = products.filter(({ id }) => id !== featured?.id);
 
   return (
     <div className="pt-20 overflow-x-hidden">
       {/* ── Hero with background image ── */}
       <section className="relative h-[60vh] min-h-[420px] flex items-end overflow-hidden">
         <Image
-          src="https://i.pinimg.com/1200x/98/73/c4/9873c4ddbd7aabb7d554e4a77443b48f.jpg"
-          alt="Coffee machine repair"
+          src={featured?.image || '/logo.jpg'}
+          unoptimized={featured?.image.startsWith('/api/public/media/')}
+          alt=""
           fill
           className="object-cover"
           priority
@@ -60,11 +65,11 @@ export default function ServicesPage() {
             <span className="inline-block text-blue-400 text-sm font-semibold tracking-wider uppercase mb-4">
               {t.services.badge}
             </span>
-            <h1 className="text-5xl lg:text-6xl font-black text-white mb-5 leading-tight tracking-tight">
+            <PageHeading className="text-5xl lg:text-6xl font-black text-white mb-5 leading-tight tracking-tight">
               {t.services.title}{' '}
               <span className="text-blue-400">{t.services.title_accent}</span>{' '}
               {t.services.title_end}
-            </h1>
+            </PageHeading>
             <p className="text-white/60 text-lg leading-relaxed">{t.services.subtitle}</p>
           </motion.div>
         </div>
@@ -134,7 +139,7 @@ export default function ServicesPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Featured: Coffee Machine */}
-          <motion.div
+          {featured && featuredEntry && <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -142,13 +147,14 @@ export default function ServicesPage() {
             className="mb-10"
           >
             <Link
-              href={`/services/${featuredEntry.slug}`}
+              href={servicePath(featured.slug)}
               className="group relative rounded-3xl overflow-hidden bg-[#080808] block"
               aria-label={featuredEntry.name}
             >
               <div className="absolute inset-0">
                 <Image
                   src={featured.image}
+                  unoptimized={featured.image.startsWith('/api/public/media/')}
                   alt={featuredEntry.name}
                   fill
                   className="object-cover opacity-30 group-hover:opacity-40 transition-opacity duration-500"
@@ -159,7 +165,7 @@ export default function ServicesPage() {
               <div className="relative p-10 lg:p-16 flex flex-col lg:flex-row gap-10 items-start">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-11 h-11 ${featured.accentBg} rounded-xl flex items-center justify-center`}>
+                    <div className={`w-11 h-11 ${featuredMeta.accentBg} rounded-xl flex items-center justify-center`}>
                       <FeaturedIcon className="w-6 h-6 text-white" />
                     </div>
                     <span className="text-blue-400 text-xs font-semibold uppercase tracking-wider">
@@ -168,7 +174,7 @@ export default function ServicesPage() {
                   </div>
                   <h2 className="text-4xl lg:text-5xl font-black text-white mb-4">{featuredEntry.name}</h2>
                   <p className="text-white/60 text-base mb-8 max-w-lg leading-relaxed">
-                    {t.services.featured_desc}
+                    {featuredEntry.description}
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <span className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-blue-600/30 group-hover:shadow-xl group-hover:shadow-blue-600/40 transition-all">
@@ -197,19 +203,19 @@ export default function ServicesPage() {
                 </div>
               </div>
             </Link>
-          </motion.div>
+          </motion.div>}
 
           {/* All other services — tall cards */}
-          <h3 className="text-xl font-bold text-gray-900 mb-6">{t.services.other_title}</h3>
+          {otherProducts.length > 0 && <h3 className="text-xl font-bold text-gray-900 mb-6">{t.services.other_title}</h3>}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {SERVICE_KEYS.filter((k) => k !== 'coffeeMachine').map((key, i) => {
-              const entry = t.services_list[key];
-              const meta = SERVICE_META[key];
+            {otherProducts.map((product, i) => {
+              const entry = product.translations[lang];
+              const meta = serviceMeta(product.legacyKey);
               const Icon = meta.icon;
 
               return (
                 <motion.div
-                  key={key}
+                  key={product.id}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -217,14 +223,15 @@ export default function ServicesPage() {
                   className="relative group"
                 >
                   <Link
-                    href={`/services/${entry.slug}`}
+                    href={servicePath(product.slug)}
                     className="block rounded-2xl overflow-hidden border border-gray-100 hover:shadow-2xl hover:border-transparent hover:-translate-y-1 transition-all duration-300 bg-white"
                     aria-label={entry.name}
                   >
                     {/* Image — tall */}
                     <div className="relative h-52 overflow-hidden">
                       <Image
-                        src={meta.image}
+                        src={product.image}
+                        unoptimized={product.image.startsWith('/api/public/media/')}
                         alt={entry.name}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -235,6 +242,7 @@ export default function ServicesPage() {
                       </div>
                       <div className="absolute bottom-0 left-0 right-0 p-4">
                         <h3 className="text-white font-bold text-base leading-tight">{entry.name}</h3>
+                        {product.price && <p className="text-sm font-medium text-white/80">{product.price}</p>}
                       </div>
                     </div>
 
@@ -335,10 +343,10 @@ export default function ServicesPage() {
                 className="inline-flex items-center justify-center gap-2.5 bg-[#0f172a] text-white px-8 py-4 rounded-xl font-bold text-sm tracking-wide shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200"
               >
                 <Phone className="w-4 h-4" />
-                +374 55 721 777
+                {settings.phoneLabel}
               </a>
               <a
-                href="https://wa.me/37455721777"
+                href={wa()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2.5 border-2 border-green-500 text-green-700 bg-white px-8 py-4 rounded-xl font-bold text-sm tracking-wide hover:bg-green-500 hover:text-white transition-all duration-200 shadow-sm"

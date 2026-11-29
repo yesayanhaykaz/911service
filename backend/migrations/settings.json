@@ -1,0 +1,22 @@
+{
+  "phone": "+37455721777",
+  "phoneLabel": "+374 55 721 777",
+  "whatsapp": "37455721777",
+  "businessName": "911 Service",
+  "city": "Yerevan",
+  "mapURL": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d96839.33988024374!2d44.46524!3d40.18111!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x406abd4873c91949%3A0xd95e22f680b33e4!2sYerevan%2C%20Armenia!5e0!3m2!1sen!2s!4v1699999999999!5m2!1sen!2s",
+  "siteIndexable": true,
+  "bookingEnabled": true,
+  "analyticsID": "109126244",
+  "serviceImages": {
+    "coffeeMachine": "https://i.pinimg.com/1200x/98/73/c4/9873c4ddbd7aabb7d554e4a77443b48f.jpg",
+    "robotVacuum": "https://i.pinimg.com/1200x/ef/c9/f2/efc9f2b8633c85646569f466f84a86b3.jpg",
+    "vacuum": "https://i.pinimg.com/736x/cd/60/b5/cd60b51452be793ea21cb1ecb5e0ae82.jpg",
+    "microwave": "https://i.pinimg.com/736x/15/1e/87/151e87e87a2130eeaf833d04b5aab215.jpg",
+    "hairDryer": "https://i.pinimg.com/736x/d0/55/85/d055851dd1d9e54374fe277059d57852.jpg",
+    "iron": "https://i.pinimg.com/1200x/0b/1d/b5/0b1db5099caf83356bb4be3b7bbd4a3d.jpg",
+    "ironAir": "https://i.pinimg.com/736x/3c/63/e2/3c63e253d80e11ab73e1003f76f493be.jpg",
+    "carCharger": "https://i.pinimg.com/1200x/10/87/bc/1087bcdfbf193bb0fb3ef9955123ecae.jpg",
+    "homeElectrical": "https://i.pinimg.com/736x/ec/5d/6a/ec5d6af5a7a1db1e7bca7d4912a39acd.jpg"
+  }
+}

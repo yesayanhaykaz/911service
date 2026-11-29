@@ -1,0 +1,67 @@
+# 911 Service
+
+Next.js renders the Armenian, Russian and English repair website and staff console. The Go API handles PostgreSQL migrations, content, SEO, bookings and staff authentication.
+
+## Run locally
+
+Use Node.js 20.20+ and Go 1.27.4+, with PostgreSQL 16. For native development, create a PostgreSQL database and export its connection string before starting either process.
+
+```sh
+export DATABASE_URL='postgres://USER:PASSWORD@127.0.0.1:5432/service911?sslmode=disable'
+export PUBLIC_ORIGIN=http://localhost:3000
+export INTERNAL_API_URL=http://127.0.0.1:8080
+
+(cd backend && go run .)
+# In a second shell with the same environment
+npm ci
+npm run dev
+```
+
+Open [the website](http://localhost:3000) or [the staff console](http://localhost:3000/admin). The API listens on `127.0.0.1:8080` by default. Use the exact `PUBLIC_ORIGIN` in your browser for same-origin request validation.
+
+## Deploy with Docker Compose
+
+1. Copy `.env.example` to `.env`. Set `POSTGRES_PASSWORD` to a randomly generated secret. Set `PUBLIC_ORIGIN` to your HTTPS origin (no trailing slash) and `CADDY_ADDRESS` to its hostname.
+2. Point the hostname at the server and allow inbound TCP 80 and 443 so Caddy can issue and renew TLS certificates. Run `docker compose up -d --build --wait`. The API applies migrations and loads the initial website content before it becomes ready.
+3. Provision the first administrator from a Bash or Zsh terminal using a password manager and a unique password of at least 12 bytes.
+
+```sh
+read -rs SERVICE911_ADMIN_PASSWORD
+printf '%s\n' "$SERVICE911_ADMIN_PASSWORD" | docker compose exec -T api service911 create-admin admin@example.com
+unset SERVICE911_ADMIN_PASSWORD
+```
+
+With the native process, run the same command using `(cd backend && go run . create-admin admin@example.com)` after the pipe. Only Caddy has published ports in Compose. Configure IP forwarding at the edge if operating behind a trusted upstream load balancer. Set `TRUST_EDGE_IP=true` only for an API reachable exclusively from an edge that overwrites `X-Real-IP`.
+
+Store encrypted PostgreSQL backups outside the deployment host and test restoring them before launch. Keep the `pg_data` and `edge_data` volumes across upgrades. The API exposes `/health/live` and `/health/ready` on its private port for monitoring. For a managed PostgreSQL instance, give the application its own database and use `sslmode=verify-full` with the provider’s certificate configuration.
+
+## Staff access
+
+| Role | Access |
+| --- | --- |
+| Administrator | All sections, including product catalog, staff accounts, and activity log |
+| Content editor | Localized site copy, pricing, device options, settings and SEO |
+| SEO Specialist | Page metadata, page texts and FAQs, image library, redirects, and indexing |
+| Booking operator | Filter requests, update status from intake to completion or cancellation, and record internal notes |
+
+Manage existing and new repair products at `/admin/products`. Products have Armenian, Russian and English content, an image, display price, sort order, and a draft or published state. Published products appear on the website and in eligible sitemaps. The repair request form includes published products. Choose the SEO Specialist role in Staff accounts to grant SEO access only.
+
+Open `/admin/cms/seo` for metadata, social previews, structured data, the image library, redirects, and indexing. Use `/admin/cms/page-texts` for headings, introductions, Markdown content, and on-page FAQs. Saving one section preserves the other section’s changes.
+
+Bookings appear in the repair request queue. Staff can change their own passwords in **My account**. Password changes, resets, and account access changes revoke established sessions. The public site uses an image-based Yandex counter when an ID is configured.
+
+Armenian keeps the existing unprefixed URLs. Russian and English use `/ru` and `/en`. SEO overrides are published by page and language. The sitemap index at `/sitemap.xml` links to three localized sitemaps. The sitemaps omit pages flagged noindex or canonicalized to a different URL.
+
+## Verify
+
+Use a disposable database for verification. The Go integration suite creates a temporary PostgreSQL schema. The HTTP smoke script inserts a test booking and temporarily overrides the English contact page SEO.
+
+```sh
+(cd backend && TEST_DATABASE_URL="$DATABASE_URL" go test -race ./... && go vet ./...)
+npm run build
+npm start
+# With the API and production frontend running and a test administrator provisioned
+SMOKE_EMAIL=smoke@example.test SMOKE_PASSWORD='your-test-password' npm run test:smoke
+```
+
+The frontend build picks up `INTERNAL_API_URL` for its development-style reverse proxy rules. Supply it during build and runtime if running outside Compose on a different API address. In Compose, Caddy handles browser calls and Next.js calls the API on the private network.

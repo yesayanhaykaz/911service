@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { MessageCircle, Star, CheckCircle, Phone, ArrowRight, PackageCheck } from 'lucide-react';
-import { useLang } from '@/contexts/LanguageContext';
+import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
 import { usePhoneProps } from '@/hooks/useIsMobile';
 
 const fadeUp = {
@@ -16,7 +16,9 @@ const fadeUp = {
 };
 
 export default function Hero() {
-  const { t } = useLang();
+  const { t, lang, products } = useLang();
+  const featured = products.find(({ legacyKey }) => legacyKey === 'coffeeMachine');
+  const wa = useWhatsApp();
   const phoneProps = usePhoneProps();
 
   return (
@@ -97,7 +99,7 @@ export default function Hero() {
               </a>
               {/* WhatsApp — green border style */}
               <a
-                href={`https://wa.me/37455721777?text=${encodeURIComponent(t.services_list.coffeeMachine.waMsg)}`}
+                href={wa(featured?.translations[lang].waMsg)}
                 target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-2.5 border-2 border-white/15 hover:border-green-400/50 bg-white/[0.05] hover:bg-green-500/10 text-white px-7 py-4 rounded-xl font-semibold text-sm transition-all duration-200"
               >

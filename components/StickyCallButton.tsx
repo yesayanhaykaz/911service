@@ -4,13 +4,14 @@ import { useState, useEffect } from 'react';
 import { Phone, MessageCircle, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePhoneProps } from '@/hooks/useIsMobile';
-import { useLang } from '@/contexts/LanguageContext';
+import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
 
 export default function StickyCallButton() {
   const [visible, setVisible] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const phoneProps = usePhoneProps();
-  const { t } = useLang();
+  const { t, settings } = useLang();
+  const wa = useWhatsApp();
 
   useEffect(() => {
     const timer = setTimeout(() => setVisible(true), 2000);
@@ -50,14 +51,14 @@ export default function StickyCallButton() {
                     <Phone className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400 leading-none mb-0.5">{t.nav.phone}</p>
-                    <p className="text-sm font-bold text-gray-900">+374 55 721 777</p>
+                    <p className="text-xs text-gray-400 leading-none mb-0.5">{settings.phoneLabel}</p>
+                    <p className="text-sm font-bold text-gray-900">{settings.phoneLabel}</p>
                   </div>
                 </a>
 
                 {/* WhatsApp */}
                 <a
-                  href="https://wa.me/37455721777"
+                  href={wa()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 bg-white shadow-2xl border border-gray-100 rounded-2xl px-4 py-3 group hover:shadow-green-500/10 transition-shadow"
@@ -67,7 +68,7 @@ export default function StickyCallButton() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-400 leading-none mb-0.5">WhatsApp</p>
-                    <p className="text-sm font-bold text-gray-900">+374 55 721 777</p>
+                    <p className="text-sm font-bold text-gray-900">{settings.phoneLabel}</p>
                   </div>
                 </a>
               </motion.div>
