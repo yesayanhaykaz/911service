@@ -120,6 +120,34 @@ try {
   await request(route, { expect: 404 });
   assert(!(await text('/en/services')).includes(route));
 
+  const postSlug = 'smoke-guide-' + Date.now();
+  const postData = {
+    kind: 'guide', slug: postSlug, status: 'draft', publishedAt: null, categoryId: null, author: 'Smoke Author', coverImage: '/logo.jpg',
+    featured: false, noindex: false, sources: [{ title: 'Manual', url: 'https://example.com/manual' }], relatedIds: [], productSlugs: ['coffee-machine'],
+    translations: { en: { title: 'Smoke descaling guide', excerpt: 'Smoke summary', body: '## First step\n\nUnplug the machine.\n\n## Second step\n\nRinse.\n\n### Detail\n\n<script>alert(1)</script>', seoTitle: '', seoDescription: '', coverAlt: 'Coffee machine', tags: ['Smoke'] } },
+  };
+  const post = await json('/api/admin/posts', { method: 'POST', cookie, data: postData, expect: 201 });
+  const postRoute = '/en/guides/' + postSlug;
+  try {
+    await request(postRoute, { expect: 404 });
+    await request('/api/admin/posts/' + post.id, { method: 'PUT', cookie, data: { ...postData, status: 'published' } });
+    const article = await text(postRoute);
+    assert(article.includes('Smoke descaling guide') && article.includes('id="first-step"') && article.includes('"@type":"Article"'));
+    assert(article.includes('rel="canonical" href="' + origin + postRoute + '"') && !article.includes('<script>alert(1)</script>'));
+    assert(!/hreflang="ru"/.test(article));
+    assert((await text('/en/guides')).includes(postRoute));
+    assert((await text('/en/services/coffee-machine')).includes(postRoute));
+    assert((await text('/sitemaps/en.xml')).includes(origin + postRoute));
+    assert(!(await text('/sitemaps/ru.xml')).includes(postSlug));
+    assert.match(await text('/ru/guides/' + postSlug), /<meta name="robots" content="noindex, follow"/);
+    await request('/api/admin/posts/' + post.id, { method: 'PUT', cookie, data: { ...postData, status: 'published', slug: postSlug + '-moved' } });
+    const moved = await request(postRoute, { expect: 301 });
+    assert.equal(new URL(moved.headers.get('location'), origin).pathname, postRoute + '-moved');
+  } finally {
+    await request('/api/admin/posts/' + post.id, { method: 'DELETE', cookie, expect: 204 });
+  }
+  await request(postRoute + '-moved', { expect: 404 });
+
   const bookings = await json('/api/admin/bookings?status=new', { cookie });
   const saved = bookings.find((booking) => booking.id === created.id);
   assert.equal(saved?.problem, 'No water');
@@ -169,4 +197,4 @@ try {
   await request('/api/auth/logout', { method: 'POST', cookie, expect: 204 });
 }
 await request('/api/auth/me', { cookie, expect: 401 });
-console.log('Verified 42 localized pages, product CRUD and publication, redirects, crawler endpoints, vCard, staff sessions, booking persistence and safe SEO publishing.');
+console.log('Verified 42 localized pages, product CRUD and publication, guides, blog and news publishing, redirects, crawler endpoints, vCard, staff sessions, booking persistence and safe SEO publishing.');

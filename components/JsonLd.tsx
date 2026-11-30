@@ -3,7 +3,7 @@ import { jsonLd, pageURL } from '@/lib/seo';
 import type { Product, SEO, Settings } from '@/lib/site';
 import type { SEOSettings } from '@/lib/seo-settings';
 
-export default function JsonLd({ page, locale, content, settings, seo, products, product, brand }: {
+export default function JsonLd({ page, locale, content, settings, seo, products, product, brand, pageName, crumbs: extraCrumbs = [], graph: extraGraph = [] }: {
   page: string;
   locale: Lang;
   content: Locale;
@@ -12,6 +12,12 @@ export default function JsonLd({ page, locale, content, settings, seo, products,
   products: Product[];
   product?: Product;
   brand?: SEOSettings;
+  /** The breadcrumb name of a page the site copy does not name, such as the blog. */
+  pageName?: string;
+  /** Breadcrumbs after the page itself, such as an article in the blog. */
+  crumbs?: { name: string; url: string }[];
+  /** More structured data for the page, such as an article. */
+  graph?: object[];
 }) {
   const base = pageURL('home', 'hy');
   const logo = new URL('/logo.jpg', base).href;
@@ -61,13 +67,15 @@ export default function JsonLd({ page, locale, content, settings, seo, products,
     if (product) crumbs.push({ name: product.translations[locale].name, url: pageURL(page, locale) });
     else if (page !== 'services') {
       const names: Record<string, string> = { pricing: content.nav.pricing, about: content.nav.about, contact: content.nav.contact };
-      crumbs.push({ name: names[page] || page, url: pageURL(page, locale) });
+      crumbs.push({ name: names[page] || pageName || page, url: pageURL(page, locale) });
     }
+    crumbs.push(...extraCrumbs);
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: crumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, name: crumb.name, item: crumb.url })),
     });
   }
+  graph.push(...extraGraph);
   if (product) graph.push({
     '@type': 'Service',
     name: product.translations[locale].name,

@@ -26,7 +26,7 @@ const seoMediaPrefix = "/api/public/media/"
 const seoMediaMaxSize = 3 * 1024 * 1024
 
 var errSEOMediaMissing = errors.New("the selected media image no longer exists")
-var errSEOMediaInUse = errors.New("this image is in use by a product, page SEO, site settings, or the default share image")
+var errSEOMediaInUse = errors.New("this image is in use by a product, page SEO, site settings, the default share image, or a guide, blog or news post")
 
 type seoMediaLabels struct {
 	Name string `json:"name"`
@@ -183,6 +183,8 @@ func (a *app) deleteSEOMedia(w http.ResponseWriter, r *http.Request, u staff) {
           UNION ALL SELECT FROM settings, jsonb_each_text(settings.data->'serviceImages') image
                     WHERE lower(image.value) IN ($1,$2)
           UNION ALL SELECT FROM seo_settings WHERE lower(data->>'shareImage') IN ($1,$2)
+          UNION ALL SELECT FROM posts WHERE lower(cover_image) IN ($1,$2)
+                    OR translations::text ~* ('\(\s*(https?://[^)\s]*)?' || $1 || '(\s|\))')
         )`, assetPath, strings.ToLower(a.origin)+assetPath).Scan(&inUse)
 		if err != nil {
 			return err

@@ -6,10 +6,11 @@ import { Phone, MessageCircle, MapPin, Clock } from 'lucide-react';
 import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
 import { usePhoneProps } from '@/hooks/useIsMobile';
 import { servicePath } from '@/lib/site';
+import { postLabels } from '@/lib/posts';
 import { CookieSettingsButton } from '@/components/Tracking';
 
 export default function Footer() {
-  const { t, lang, settings, products } = useLang();
+  const { t, lang, settings, products, postSections } = useLang();
   const wa = useWhatsApp();
   const phoneProps = usePhoneProps();
 
@@ -17,6 +18,7 @@ export default function Footer() {
     { href: '/', label: t.nav.home },
     { href: '/services', label: t.nav.services },
     { href: '/pricing', label: t.nav.pricing },
+    ...postSections.map((page) => ({ href: '/' + page, label: postLabels[lang].listingTitles[page] })),
     { href: '/about', label: t.nav.about },
     { href: '/contact', label: t.nav.contact },
   ];

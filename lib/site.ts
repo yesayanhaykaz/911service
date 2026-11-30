@@ -10,6 +10,9 @@ export const pages = {
   pricing: '/pricing',
   about: '/about',
   contact: '/contact',
+  guides: '/guides',
+  blog: '/blog',
+  news: '/news',
 } as Record<string, string>;
 
 export type ProductTranslation = {

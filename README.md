@@ -40,13 +40,15 @@ Store encrypted PostgreSQL backups outside the deployment host and test restorin
 | Role | Access |
 | --- | --- |
 | Administrator | All sections, including product catalog, staff accounts, activity log, and search & tracking settings |
-| Content editor | Localized site copy, pricing, device options, settings and SEO |
-| SEO Specialist | Page metadata, page texts and FAQs, image library, redirects, and search & tracking settings |
+| Content editor | Localized site copy, pricing, device options, settings, SEO, and guides, blog and news |
+| SEO Specialist | Page metadata, page texts and FAQs, guides, blog and news, image library, redirects, and search & tracking settings |
 | Booking operator | Filter requests, update status from intake to completion or cancellation, and record internal notes |
 
 Manage existing and new repair products at `/admin/products`. Products have Armenian, Russian and English content, an image, display price, sort order, and a draft or published state. Published products appear on the website and in eligible sitemaps. The repair request form includes published products. Choose the SEO Specialist role in Staff accounts to grant SEO access only.
 
 Open `/admin/cms/seo` for metadata, social previews, structured data, the image library, redirects, and indexing. Use `/admin/cms/page-texts` for headings, introductions, Markdown content, and on-page FAQs. Saving one section preserves the other section’s changes.
+
+Open `/admin/cms/posts` (administrators, content editors and SEO specialists) to write guides, blog articles and news stories. They are listed at `/guides`, `/blog` and `/news` and open at `/{section}/{slug}`, with `/ru` and `/en` versions. A post is published in every language that has a title, and a language without one shows the original with a note, marked noindex with a canonical link to the original. Each post has a Markdown body with a table of contents built from its `##` and `###` headings, a cover image from the image library, a category, an author, sources, tags, an SEO title and meta description per language, related services and related posts. Posts can be drafts, scheduled with a future publish date, published, or archived. Changing the slug or type of a published post adds permanent redirects from its earlier addresses. Published posts appear in the localized sitemaps with hreflang links and images, in the navigation once a section has posts, on the home page, and on the service pages they are linked to. They carry Article, BlogPosting or NewsArticle structured data. Listing pages take metadata and page texts from the SEO workspace.
 
 Open `/admin/seo/settings` (administrators and SEO specialists) for search-engine verification tags and files, analytics and ad pixels, the Meta Conversions API, brand and social data, robots.txt, sitemap additions, and IndexNow. The settings are one database document cached for about 15 seconds. Saved values override the matching environment variables listed in `.env.example`. Tags load only after cookie consent, Google Consent Mode v2 defaults to denied, and each configured tag's hosts are added to the Content-Security-Policy.
 

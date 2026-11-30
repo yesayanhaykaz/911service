@@ -7,7 +7,8 @@ import Footer from '@/components/Footer';
 import StickyCallButton from '@/components/StickyCallButton';
 import { ConsentProvider } from '@/components/Tracking';
 import { isLanguage } from '@/lib/site';
-import { loadCatalog, loadSite } from '@/lib/public-api';
+import { loadCatalog, loadPostsSafe, loadSite } from '@/lib/public-api';
+import { kindOfSegment, listingPages } from '@/lib/posts';
 import { consentDefaults, emptySEOSettings, loadSEOSettings, trackersOf } from '@/lib/seo-settings';
 
 async function seoSettings() {
@@ -43,15 +44,18 @@ export default async function PublicLayout({ children, params }: {
 }) {
   const { locale } = await params;
   if (!isLanguage(locale)) notFound();
-  const [{ content, settings }, products, seo] = await Promise.all([loadSite(locale), loadCatalog(), seoSettings()]);
+  const [{ content, settings }, products, seo, posts] = await Promise.all([loadSite(locale), loadCatalog(), seoSettings(), loadPostsSafe()]);
+  // Sections appear in the navigation once something is published in this language.
+  const postSections = listingPages.filter((page) => posts.some((post) => post.kind === kindOfSegment(page) && post.translations[locale]?.title));
   const trackers = trackersOf(seo);
   return (
     <html lang={locale} className="scroll-smooth">
       <head>
-        {(trackers.ga4 || trackers.gtm) && <script dangerouslySetInnerHTML={{ __html: consentDefaults }} />}
+        {/* A boolean, not an empty string: text inside <head> breaks hydration and drops the page styles. */}
+        {!!(trackers.ga4 || trackers.gtm) && <script dangerouslySetInnerHTML={{ __html: consentDefaults }} />}
       </head>
       <body>
-        <LanguageProvider lang={locale} content={content} settings={settings} products={products}>
+        <LanguageProvider lang={locale} content={content} settings={settings} products={products} postSections={postSections}>
           <ConsentProvider trackers={trackers} lang={locale}>
             <Header />
             <main>{children}</main>

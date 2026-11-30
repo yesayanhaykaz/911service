@@ -3,10 +3,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, ClipboardList, FileText, Globe, KeyRound, LogOut, Package, Radar, ScanSearch, Search, Settings as SettingsIcon, Shield, Users } from 'lucide-react';
+import { ArrowUpRight, ClipboardList, FileText, Globe, KeyRound, LogOut, Newspaper, Package, Radar, ScanSearch, Search, Settings as SettingsIcon, Shield, Users } from 'lucide-react';
 import { APIError, api, field, formData, Label, Loading, Notice, panel, primary, roles, secondary, useAction, type Staff } from './shared';
 import { Bookings } from './Bookings';
 import { Content, SiteSettings } from './Publishing';
+import { Posts } from './Posts';
 import { Products } from './Products';
 import { SEOPageEditor, SEOWorkspace } from './SEO';
 import { SEOSettings } from './SEOSettings';
@@ -16,6 +17,7 @@ const sections = [
   { id: 'products', path: '/admin/products', group: 'Operations', label: 'Products', icon: Package, access: ['admin'] },
   { id: 'bookings', path: '/admin/bookings', group: 'Operations', label: 'Repair requests', icon: ClipboardList, access: ['admin', 'operator'] },
   { id: 'content', path: '/admin/content', group: 'Content', label: 'Site content', icon: FileText, access: ['admin', 'editor'] },
+  { id: 'posts', path: '/admin/cms/posts', group: 'Content', label: 'Guides, blog & news', icon: Newspaper, access: ['admin', 'editor', 'seo'] },
   { id: 'seo', path: '/admin/cms/seo', group: 'SEO', label: 'SEO workspace', icon: Search, access: ['admin', 'editor', 'seo'] },
   { id: 'texts', path: '/admin/cms/page-texts', group: 'SEO', label: 'Page texts', icon: ScanSearch, access: ['admin', 'editor', 'seo'] },
   { id: 'seoSettings', path: '/admin/seo/settings', group: 'SEO', label: 'Search & tracking', icon: Radar, access: ['admin', 'seo'] },
@@ -85,7 +87,7 @@ function Console({ user, onLogout }: { user: Staff; onLogout: () => void }) {
   const hasAccess = navigation.some(({ id }) => id === section);
   const logout = useAction();
   const views = {
-    products: <Products />, bookings: <Bookings />, content: <Content />, seo: <SEOWorkspace canManageSettings={user.role === 'admin' || user.role === 'seo'} />,
+    products: <Products />, bookings: <Bookings />, content: <Content />, posts: <Posts />, seo: <SEOWorkspace canManageSettings={user.role === 'admin' || user.role === 'seo'} />,
     texts: <SEOPageEditor mode="texts" />, seoSettings: <SEOSettings />, settings: <SiteSettings />,
     staff: <StaffAccounts user={user} />, audit: <Audit />, account: <Account user={user} onLogout={onLogout} />,
   };

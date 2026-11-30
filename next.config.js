@@ -19,7 +19,8 @@ module.exports = {
     return { beforeFiles: [
       { source: '/', destination: '/hy' },
       { source: '/services/:path*', destination: '/hy/services/:path*' },
-      { source: '/:page(pricing|about|contact)', destination: '/hy/:page' },
+      { source: '/:page(pricing|about|contact|guides|blog|news)', destination: '/hy/:page' },
+      { source: '/:section(guides|blog|news)/:path*', destination: '/hy/:section/:path*' },
       { source: '/api/:path*', destination: api + '/api/:path*' },
       { source: '/vardan-contact.vcf', destination: api + '/api/public/vcard' },
     ] };

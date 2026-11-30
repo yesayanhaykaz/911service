@@ -100,3 +100,26 @@ body {
   background: rgba(37, 99, 235, 0.2);
   color: #1D4ED8;
 }
+
+/* Guides, blog and news article text */
+@layer components {
+  .post-prose {
+    @apply text-[17px] leading-8 text-gray-700;
+  }
+  .post-prose > * + * { @apply mt-5; }
+  .post-prose h2 { @apply mt-12 text-2xl font-bold tracking-tight text-gray-900 sm:text-[28px] sm:leading-9; }
+  .post-prose h3 { @apply mt-9 text-xl font-semibold text-gray-900; }
+  .post-prose h4 { @apply mt-7 font-semibold text-gray-900; }
+  .post-prose a { @apply font-medium text-blue-700 underline decoration-blue-200 underline-offset-4 hover:decoration-blue-700; }
+  .post-prose strong { @apply font-semibold text-gray-900; }
+  .post-prose ul { @apply list-disc space-y-2 pl-6 marker:text-blue-600; }
+  .post-prose ol { @apply list-decimal space-y-2 pl-6 marker:font-semibold marker:text-blue-600; }
+  .post-prose blockquote { @apply rounded-r-2xl border-l-4 border-blue-600 bg-blue-50 px-5 py-4 text-gray-800; }
+  .post-prose code { @apply rounded bg-gray-100 px-1.5 py-0.5 text-[0.9em] text-gray-900; }
+  .post-prose pre { @apply overflow-x-auto rounded-2xl bg-gray-900 p-5 text-sm text-gray-100; }
+  .post-prose pre code { @apply bg-transparent p-0 text-inherit; }
+  .post-prose hr { @apply my-10 border-gray-200; }
+  .post-prose table { @apply w-full border-collapse text-left text-[15px]; }
+  .post-prose th { @apply border-b-2 border-gray-200 bg-gray-50 px-4 py-3 font-semibold text-gray-900; }
+  .post-prose td { @apply border-b border-gray-100 px-4 py-3 align-top; }
+}

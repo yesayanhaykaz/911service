@@ -38,14 +38,15 @@ export function alternates(page: string, rows: SEO[], settings: Settings, redire
   return urls;
 }
 
-export function metadataFor(page: string, locale: Lang, t: Locale, s: Settings, rows: SEO[], redirects: ReadonlySet<string>, product?: Product, brand?: SEOSettings): Metadata {
+export function metadataFor(page: string, locale: Lang, t: Locale, s: Settings, rows: SEO[], redirects: ReadonlySet<string>, product?: Product, brand?: SEOSettings,
+  fallback?: { title: string; description: string }): Metadata {
   const row = pageSEO(rows, page, locale);
   const detail = product?.translations[locale];
   const section = page === 'about' ? t.about : page === 'contact' ? t.contact : page === 'pricing' ? t.pricing : t.services;
-  const localizedTitle = detail ? detail.name :
+  const localizedTitle = fallback ? fallback.title : detail ? detail.name :
     page === 'home' ? [t.hero.title_line1, t.hero.title_line2].join(' ') :
       [section.title, section.title_accent, 'title_end' in section ? section.title_end : ''].filter(Boolean).join(' ');
-  const localizedDescription = detail?.description || (page === 'home' ? t.hero.subtitle : section.subtitle);
+  const localizedDescription = fallback?.description || detail?.description || (page === 'home' ? t.hero.subtitle : section.subtitle);
   const original = defaults[page];
   const title = row?.title || (!product && locale === 'en' && typeof original?.title === 'string' ?
     original.title : localizedTitle + ' | ' + s.businessName);

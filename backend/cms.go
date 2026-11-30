@@ -27,7 +27,7 @@ type settings struct {
 
 func (a *app) validPage(w http.ResponseWriter, r *http.Request, page string) bool {
 	switch page {
-	case "home", "services", "pricing", "about", "contact":
+	case "home", "services", "pricing", "about", "contact", "guides", "blog", "news":
 		return true
 	}
 	slug, ok := strings.CutPrefix(page, "services.")

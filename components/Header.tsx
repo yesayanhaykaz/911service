@@ -9,6 +9,7 @@ import { Menu, X, Phone, ChevronDown, ArrowRight } from 'lucide-react';
 import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
 import { serviceMeta } from './ServiceMeta';
+import { postLabels } from '@/lib/posts';
 import { usePhoneProps } from '@/hooks/useIsMobile';
 
 export default function Header() {
@@ -17,7 +18,16 @@ export default function Header() {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const pathname = localPath(usePathname(), 'hy');
-  const { t, lang, settings, products } = useLang();
+  const { t, lang, settings, products, postSections } = useLang();
+  // One link to the articles: the blog when it has posts, otherwise the first section that does.
+  const articles = (['blog', 'guides', 'news'] as const).find((page) => postSections.includes(page));
+  const pageLinks = [
+    { href: '/pricing', label: t.nav.pricing },
+    ...(articles ? [{ href: '/' + articles, label: postLabels[lang].listingTitles[articles] }] : []),
+    { href: '/about', label: t.nav.about },
+    { href: '/contact', label: t.nav.contact },
+  ];
+  const isActive = (href: string) => pathname === href || (href === '/' + articles && postSections.some((page) => pathname === '/' + page || pathname.startsWith('/' + page + '/')));
   const wa = useWhatsApp();
   const phoneProps = usePhoneProps();
   const isHero = pathname === '/';
@@ -172,16 +182,12 @@ export default function Header() {
                 )}
               </div>
 
-              {[
-                { href: '/pricing', label: t.nav.pricing },
-                { href: '/about', label: t.nav.about },
-                { href: '/contact', label: t.nav.contact },
-              ].map((link) => (
+              {pageLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   className={`text-sm font-medium transition-colors ${
-                    pathname === link.href
+                    isActive(link.href)
                       ? 'text-blue-600'
                       : isDark
                       ? 'text-white/80 hover:text-white'
@@ -335,21 +341,17 @@ export default function Header() {
                 </div>
               </div>
 
-              {[
-                { href: '/pricing', label: t.nav.pricing },
-                { href: '/about', label: t.nav.about },
-                { href: '/contact', label: t.nav.contact },
-              ].map((link) => (
+              {pageLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
                   className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-medium transition-colors ${
-                    pathname === link.href ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-50'
+                    isActive(link.href) ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-50'
                   }`}
                 >
                   {link.label}
-                  {pathname === link.href && <ArrowRight className="w-3.5 h-3.5" />}
+                  {isActive(link.href) && <ArrowRight className="w-3.5 h-3.5" />}
                 </Link>
               ))}
             </div>
