@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { Lang, Locale } from '@/locales';
 import { defaults } from './seo-defaults';
+import type { SEOSettings } from './seo-settings';
 import { languages, localPath, pages, servicePath, siteURL, type Product, type SEO, type Settings } from './site';
 
 const ogLocales = { hy: 'hy_AM', ru: 'ru_RU', en: 'en_US' };
@@ -37,7 +38,7 @@ export function alternates(page: string, rows: SEO[], settings: Settings, redire
   return urls;
 }
 
-export function metadataFor(page: string, locale: Lang, t: Locale, s: Settings, rows: SEO[], redirects: ReadonlySet<string>, product?: Product): Metadata {
+export function metadataFor(page: string, locale: Lang, t: Locale, s: Settings, rows: SEO[], redirects: ReadonlySet<string>, product?: Product, brand?: SEOSettings): Metadata {
   const row = pageSEO(rows, page, locale);
   const detail = product?.translations[locale];
   const section = page === 'about' ? t.about : page === 'contact' ? t.contact : page === 'pricing' ? t.pricing : t.services;
@@ -54,7 +55,10 @@ export function metadataFor(page: string, locale: Lang, t: Locale, s: Settings, 
   const alternateUrls = index && canonical === pageURL(page, locale) ? alternates(page, rows, s, redirects) : {};
   const previewTitle = row?.ogTitle || title;
   const previewDescription = row?.ogDescription || description;
-  const image = validURL(row?.ogImage) || validURL(product?.image) || new URL('/logo.jpg', siteURL).href;
+  const shareImage = validURL(brand?.shareImage);
+  const image = validURL(row?.ogImage) || validURL(product?.image) || shareImage || new URL('/logo.jpg', siteURL).href;
+  // Library share images are checked to be 1200×630 or larger, so their size can be declared.
+  const images = image === shareImage && brand?.shareImage.startsWith('/api/public/media/') ? [{ url: image, width: 1200, height: 630 }] : [image];
   return {
     metadataBase: new URL(siteURL),
     title: { absolute: title },
@@ -64,8 +68,9 @@ export function metadataFor(page: string, locale: Lang, t: Locale, s: Settings, 
     robots: { index, follow: !row?.nofollow && index, googleBot: { index, follow: !row?.nofollow && index, 'max-image-preview': 'large' } },
     openGraph: { type: 'website', title: previewTitle, description: previewDescription, url: canonical, siteName: s.businessName,
       locale: ogLocales[locale], alternateLocale: languages.filter((other) => other !== locale && alternateUrls[other]).map((other) => ogLocales[other]),
-      images: [image] },
-    twitter: { card: 'summary_large_image', title: previewTitle, description: previewDescription, images: [image] },
+      images },
+    twitter: { card: 'summary_large_image', title: previewTitle, description: previewDescription, images: [image],
+      site: brand?.twitterHandle || undefined },
     icons: { icon: '/logo.jpg', apple: '/logo.jpg' },
   };
 }

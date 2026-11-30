@@ -16,20 +16,20 @@ const tabs = [
   { path: seoRoot, title: 'Pages' },
   { path: seoRoot + '/media', title: 'Image library' },
   { path: seoRoot + '/redirects', title: 'Redirects' },
-  { path: seoRoot + '/indexing', title: 'Indexing' },
 ];
 
-export function SEOWorkspace() {
+export function SEOWorkspace({ canManageSettings }: { canManageSettings: boolean }) {
   const pathname = usePathname();
   return <div className="space-y-6">
     <nav aria-label="SEO workspace" className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
       {tabs.map(({ path, title }) => <Link key={path} href={path} className={pathname === path ? primary : secondary}
         aria-current={pathname === path ? 'page' : undefined}>{title}</Link>)}
       <Link href="/admin/cms/page-texts" className={secondary}>Page texts <ArrowUpRight size={14} /></Link>
+      {canManageSettings && <Link href="/admin/seo/settings" className={secondary}>Search &amp; tracking settings <ArrowUpRight size={14} /></Link>}
     </nav>
     {pathname === seoRoot + '/media' ? <MediaLibrary /> :
       pathname === seoRoot + '/redirects' ? <Redirects /> :
-        pathname === seoRoot + '/indexing' ? <Indexing /> : <SEOPageEditor mode="metadata" />}
+        <SEOPageEditor mode="metadata" />}
   </div>;
 }
 
@@ -253,22 +253,3 @@ function PageTextForm({ page, locale, row, onSave }: EditorProps) {
   </form>;
 }
 
-function Indexing() {
-  const { data, error, reload } = useData<SiteData>('public/site/hy');
-  const action = useAction();
-  if (!data) return <Loading error={error} retry={reload} />;
-  return <form className={panel + ' max-w-2xl space-y-4'} onSubmit={(event) => {
-    event.preventDefault();
-    const siteIndexable = new FormData(event.currentTarget).has('siteIndexable');
-    void action.run(async () => { await api('admin/seo/indexing', { method: 'PUT', data: { siteIndexable } }); });
-  }}>
-    <h2 className="text-lg font-semibold">Site indexing</h2>
-    <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="siteIndexable" defaultChecked={data.settings.siteIndexable} /> Allow search engines to index public pages</label>
-    <div className="flex flex-wrap gap-2">
-      <a href="/robots.txt" className={secondary} target="_blank" rel="noreferrer">robots.txt <ArrowUpRight size={14} /></a>
-      <a href="/sitemap.xml" className={secondary} target="_blank" rel="noreferrer">XML sitemap <ArrowUpRight size={14} /></a>
-    </div>
-    <Notice error={action.error} done={action.done} />
-    <button className={primary} disabled={action.busy}>Save indexing</button>
-  </form>;
-}

@@ -50,21 +50,6 @@ func (a *app) seoPages(w http.ResponseWriter, r *http.Request, _ staff) {
 		'published',published) ORDER BY sort_order,slug),'[]') FROM products`)
 }
 
-func (a *app) updateIndexing(w http.ResponseWriter, r *http.Request, u staff) {
-	var in struct {
-		SiteIndexable *bool `json:"siteIndexable"`
-	}
-	if !decode(w, r, &in, 4096) {
-		return
-	}
-	if in.SiteIndexable == nil {
-		problem(w, 422, "Choose whether to allow indexing")
-		return
-	}
-	writeCMS(w, r, a, u, "indexing_updated", "site", `UPDATE settings
-		SET data=jsonb_set(data,'{siteIndexable}',to_jsonb($1::boolean)),updated_at=now() WHERE id=1`, *in.SiteIndexable)
-}
-
 func (a *app) site(w http.ResponseWriter, r *http.Request) {
 	locale := r.PathValue("locale")
 	if !validLocale(locale) {
@@ -72,7 +57,8 @@ func (a *app) site(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rowsJSON(w, r, a.db, `SELECT jsonb_build_object('content',(SELECT jsonb_object_agg(section,data) FROM content WHERE locale=$1),
- 'settings',data,'updatedAt',greatest(updated_at,(SELECT max(updated_at) FROM content WHERE locale=$1))) FROM settings WHERE id=1`, locale)
+ 'settings',data||jsonb_build_object('siteIndexable',NOT coalesce((SELECT (s.data->>'hideSite')::boolean FROM seo_settings s WHERE s.id=1),false)),
+ 'updatedAt',greatest(updated_at,(SELECT max(updated_at) FROM content WHERE locale=$1))) FROM settings WHERE id=1`, locale)
 }
 
 const visibleSEO = `(page_key NOT LIKE 'services.%' OR EXISTS (

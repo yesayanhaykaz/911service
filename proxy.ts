@@ -1,7 +1,33 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { contentSecurityPolicy, emptySEOSettings, loadSEOSettings, trackersOf, type SEOSettings } from '@/lib/seo-settings';
+
+async function settings(): Promise<SEOSettings | undefined> {
+  try { return await loadSEOSettings(); }
+  catch { return undefined; }
+}
+
+function secure(response: NextResponse, config: SEOSettings | undefined) {
+  // Development needs eval for fast refresh, so the policy applies to production builds.
+  if (process.env.NODE_ENV === 'production') {
+    response.headers.set('Content-Security-Policy', contentSecurityPolicy(trackersOf(config || emptySEOSettings)));
+  }
+  if (config?.hideSite) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return response;
+}
 
 export async function proxy(request: NextRequest) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return NextResponse.next();
+  const config = await settings();
+  if (request.method !== 'GET' && request.method !== 'HEAD') return secure(NextResponse.next(), config);
+
+  // Verification files, the OpenAI challenge and the IndexNow key are served at their exact paths.
+  const file = config?.files.find(({ path }) => path === request.nextUrl.pathname);
+  if (file) {
+    return new NextResponse(request.method === 'HEAD' ? null : file.content, { headers: {
+      'Content-Type': file.contentType,
+      'Cache-Control': 'public, max-age=300',
+      'X-Content-Type-Options': 'nosniff',
+    } });
+  }
 
   const origin = process.env.INTERNAL_API_URL || 'http://127.0.0.1:8080';
   const lookup = new URL('/api/public/redirect', origin);
@@ -20,7 +46,7 @@ export async function proxy(request: NextRequest) {
   } catch {
     // Keep serving the original URL if the redirect service is unavailable.
   }
-  return NextResponse.next();
+  return secure(NextResponse.next(), config);
 }
 
 export const config = {

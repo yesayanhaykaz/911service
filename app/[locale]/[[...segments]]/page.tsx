@@ -11,6 +11,7 @@ import { HeadingProvider } from '@/components/PageHeading';
 import { loadCatalog, loadRedirectSources, loadSEO, loadSite } from '@/lib/public-api';
 import { metadataFor, pageSEO } from '@/lib/seo';
 import { isLanguage, pages } from '@/lib/site';
+import { emptySEOSettings, loadSEOSettings } from '@/lib/seo-settings';
 
 const views = { home: Home, services: Services, pricing: Pricing, about: About, contact: Contact };
 type Props = { params: Promise<{ locale: string; segments?: string[] }> };
@@ -24,17 +25,17 @@ async function pageData({ params }: Props) {
   const path = '/' + segments.join('/');
   const page = product ? 'services.' + product.slug : Object.keys(pages).find((key) => pages[key] === path);
   if (!page) notFound();
-  const [site, rows] = await Promise.all([loadSite(locale), loadSEO(page)]);
-  return { locale, page, ...site, products, product, rows, seo: pageSEO(rows, page, locale) };
+  const [site, rows, brand] = await Promise.all([loadSite(locale), loadSEO(page), loadSEOSettings().catch(() => emptySEOSettings)]);
+  return { locale, page, ...site, products, product, rows, brand, seo: pageSEO(rows, page, locale) };
 }
 
 export async function generateMetadata(props: Props) {
-  const [{ locale, page, content, settings, rows, product }, redirects] = await Promise.all([pageData(props), loadRedirectSources()]);
-  return metadataFor(page, locale, content, settings, rows, redirects, product);
+  const [{ locale, page, content, settings, rows, product, brand }, redirects] = await Promise.all([pageData(props), loadRedirectSources()]);
+  return metadataFor(page, locale, content, settings, rows, redirects, product, brand);
 }
 
 export default async function PublicPage(props: Props) {
-  const { locale, page, content, settings, seo, products, product } = await pageData(props);
+  const { locale, page, content, settings, seo, products, product, brand } = await pageData(props);
   const View = views[page as keyof typeof views];
   const body = seo?.bodyMarkdown ?? seo?.body;
   return <>
@@ -55,6 +56,6 @@ export default async function PublicPage(props: Props) {
         ))}
       </section>
     )}
-    <JsonLd page={page} locale={locale} content={content} settings={settings} seo={seo} products={products} product={product} />
+    <JsonLd page={page} locale={locale} content={content} settings={settings} seo={seo} products={products} product={product} brand={brand} />
   </>;
 }

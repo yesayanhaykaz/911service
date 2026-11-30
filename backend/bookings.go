@@ -29,7 +29,10 @@ func (a *app) createBooking(w http.ResponseWriter, r *http.Request) {
 	if !a.allow(w, r, "booking-ip:"+a.ip(r), 20, 3600) {
 		return
 	}
-	var in struct{ Name, Phone, Device, Problem, Locale, RequestKey string }
+	var in struct {
+		Name, Phone, Device, Problem, Locale, RequestKey string
+		Tracking                                         *eventTracking
+	}
 	if !decode(w, r, &in, 16000) {
 		return
 	}
@@ -65,6 +68,9 @@ func (a *app) createBooking(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		failure(w, r, err)
 		return
+	}
+	if ev, ok := a.trackedEvent(r, "Lead", in.Tracking, in.Phone); ok {
+		a.sendServerEvent(ctx, ev)
 	}
 	writeJSON(w, 201, map[string]int64{"id": id})
 }

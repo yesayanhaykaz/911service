@@ -104,10 +104,11 @@ function SettingsForm({ settings }: { settings: Settings }) {
   const action = useAction();
   function submit(event: FormEvent<HTMLFormElement>) {
     const data = formData(event);
-    const keys = ['businessName', 'city', 'phone', 'phoneLabel', 'whatsapp', 'mapURL', 'analyticsID'];
+    const keys = ['businessName', 'city', 'phone', 'phoneLabel', 'whatsapp', 'mapURL'];
     void action.run(async () => {
       await api('admin/settings', { method: 'PUT', data: {
         ...Object.fromEntries(keys.map((key) => [key, data.get(key)])),
+        analyticsID: settings.analyticsID,
         bookingEnabled: data.has('bookingEnabled'),
       } });
     });
@@ -120,7 +121,6 @@ function SettingsForm({ settings }: { settings: Settings }) {
       <Label name="Phone for calls (international)"><input name="phone" type="tel" className={field} defaultValue={settings.phone} maxLength={16} required /></Label>
       <Label name="Display phone"><input name="phoneLabel" className={field} defaultValue={settings.phoneLabel} maxLength={48} required /></Label>
       <Label name="WhatsApp number (digits only)"><input name="whatsapp" className={field} inputMode="numeric" defaultValue={settings.whatsapp} maxLength={15} required /></Label>
-      <Label name="Yandex Metrika ID"><input name="analyticsID" className={field} inputMode="numeric" defaultValue={settings.analyticsID} maxLength={12} /></Label>
     </div>
     <Label name="Google Maps embed URL"><input name="mapURL" type="url" className={field} defaultValue={settings.mapURL} maxLength={2000} /></Label>
     <div className="flex flex-wrap gap-5">

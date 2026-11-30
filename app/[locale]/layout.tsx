@@ -1,11 +1,41 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import '@/app/globals.css';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import StickyCallButton from '@/components/StickyCallButton';
+import { ConsentProvider } from '@/components/Tracking';
 import { isLanguage } from '@/lib/site';
 import { loadCatalog, loadSite } from '@/lib/public-api';
+import { consentDefaults, emptySEOSettings, loadSEOSettings, trackersOf } from '@/lib/seo-settings';
+
+async function seoSettings() {
+  try { return await loadSEOSettings(); }
+  catch { return emptySEOSettings; }
+}
+
+// Search-engine ownership tags from /admin/seo/settings.
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await seoSettings();
+  const other: Record<string, string | string[]> = {};
+  const add = (name: string, value: string) => {
+    if (!value) return;
+    const current = other[name];
+    other[name] = current === undefined ? value : ([] as string[]).concat(current, value);
+  };
+  add('msvalidate.01', s.bingVerification);
+  add('p:domain_verify', s.pinterestVerification);
+  add('facebook-domain-verification', s.facebookDomainVerification);
+  for (const tag of s.otherMeta || []) add(tag.name, tag.content);
+  return {
+    verification: {
+      google: s.googleVerification?.length ? s.googleVerification : undefined,
+      yandex: s.yandexVerification || undefined,
+      other,
+    },
+  };
+}
 
 export default async function PublicLayout({ children, params }: {
   children: React.ReactNode;
@@ -13,19 +43,22 @@ export default async function PublicLayout({ children, params }: {
 }) {
   const { locale } = await params;
   if (!isLanguage(locale)) notFound();
-  const [{ content, settings }, products] = await Promise.all([loadSite(locale), loadCatalog()]);
-  const id = settings.analyticsID;
+  const [{ content, settings }, products, seo] = await Promise.all([loadSite(locale), loadCatalog(), seoSettings()]);
+  const trackers = trackersOf(seo);
   return (
     <html lang={locale} className="scroll-smooth">
+      <head>
+        {(trackers.ga4 || trackers.gtm) && <script dangerouslySetInnerHTML={{ __html: consentDefaults }} />}
+      </head>
       <body>
         <LanguageProvider lang={locale} content={content} settings={settings} products={products}>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <StickyCallButton />
+          <ConsentProvider trackers={trackers} lang={locale}>
+            <Header />
+            <main>{children}</main>
+            <Footer />
+            <StickyCallButton />
+          </ConsentProvider>
         </LanguageProvider>
-        {id && <img src={'https://mc.yandex.ru/watch/' + id} width={1} height={1} alt=""
-          referrerPolicy="strict-origin-when-cross-origin" className="absolute h-px w-px opacity-0" />}
       </body>
     </html>
   );

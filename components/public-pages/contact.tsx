@@ -6,6 +6,7 @@ import { Phone, MessageCircle, MapPin, Clock, Send, CheckCircle } from 'lucide-r
 import PageHeading from '@/components/PageHeading';
 import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
 import { usePhoneProps } from '@/hooks/useIsMobile';
+import { eventId, serverTracking, trackLead } from '@/components/Tracking';
 
 const formMessages = {
   en: { error: 'We could not send your request. Check the fields and try again.', disabled: 'Please call or message us to book a repair.' },
@@ -24,7 +25,7 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
-  const attempt = useRef<{ payload: string; key: string } | null>(null);
+  const attempt = useRef<{ payload: string; key: string; event: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,14 +34,17 @@ export default function ContactPage() {
     setError(false);
     try {
       const payload = JSON.stringify({ ...form, locale: lang });
-      if (attempt.current?.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
+      if (attempt.current?.payload !== payload) attempt.current = { payload, key: crypto.randomUUID(), event: eventId() };
+      const { key, event } = attempt.current;
       const response = await fetch('/api/public/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, locale: lang, requestKey: attempt.current.key }),
+        body: JSON.stringify({ ...form, locale: lang, requestKey: key, tracking: serverTracking(event) }),
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw new Error('Request failed');
+      // Same event id as the server-side Conversions API event, so Meta counts one lead.
+      trackLead(event);
       setSubmitted(true);
     } catch {
       setError(true);

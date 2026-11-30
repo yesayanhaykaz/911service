@@ -11,6 +11,7 @@ import (
 	"mime"
 	"net"
 	"net/http"
+	"os"
 	"strconv"
 	"time"
 
@@ -25,6 +26,12 @@ type app struct {
 	trustProxy    bool
 	passwordSlots chan struct{}
 	dummyHash     string
+	seo           *seoStore
+	getenv        func(string) string
+	client        *http.Client
+	graphURL      string
+	indexNowURL   string
+	eventSlots    chan struct{}
 }
 
 type staff struct {
@@ -35,7 +42,9 @@ type staff struct {
 }
 
 func newApp(db *pgxpool.Pool, origin string, secure bool, proxy ...bool) http.Handler {
-	a := &app{db: db, origin: origin, secure: secure, trustProxy: len(proxy) > 0 && proxy[0], passwordSlots: make(chan struct{}, 4), dummyHash: hashPassword("dummy credential")}
+	a := &app{db: db, origin: origin, secure: secure, trustProxy: len(proxy) > 0 && proxy[0], passwordSlots: make(chan struct{}, 4), dummyHash: hashPassword("dummy credential"),
+		seo: &seoStore{}, getenv: os.Getenv, client: &http.Client{Timeout: 10 * time.Second},
+		graphURL: "https://graph.facebook.com", indexNowURL: "https://api.indexnow.org/indexnow", eventSlots: make(chan struct{}, 8)}
 	m := http.NewServeMux()
 	m.HandleFunc("GET /health/live", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
 	m.HandleFunc("GET /health/ready", func(w http.ResponseWriter, r *http.Request) {
@@ -52,6 +61,8 @@ func newApp(db *pgxpool.Pool, origin string, secure bool, proxy ...bool) http.Ha
 	m.HandleFunc("GET /api/public/redirect", a.lookupSEORedirect)
 	m.HandleFunc("GET /api/public/redirects", a.listPublicSEORedirects)
 	m.HandleFunc("GET /api/public/vcard", a.vcard)
+	m.HandleFunc("GET /api/public/seo-settings", a.publicSEOSettings)
+	m.HandleFunc("POST /api/public/events", a.publicEvent)
 	m.HandleFunc("POST /api/public/bookings", a.createBooking)
 	m.HandleFunc("POST /api/auth/login", a.login)
 	m.HandleFunc("GET /api/auth/me", a.require("", func(w http.ResponseWriter, r *http.Request, u staff) { writeJSON(w, 200, u) }))
@@ -71,7 +82,11 @@ func newApp(db *pgxpool.Pool, origin string, secure bool, proxy ...bool) http.Ha
 	m.HandleFunc("DELETE /api/admin/products/{id}", a.require("products", a.deleteProduct))
 	m.HandleFunc("GET /api/admin/seo/pages", a.require("seo", a.seoPages))
 	m.HandleFunc("GET /api/admin/seo/overrides", a.require("seo", a.listSEOOverrides))
-	m.HandleFunc("PUT /api/admin/seo/indexing", a.require("seo", a.updateIndexing))
+	m.HandleFunc("PUT /api/admin/seo/indexing", a.require("seoSettings", a.updateIndexing))
+	m.HandleFunc("GET /api/admin/seo/settings", a.require("seoSettings", a.getSEOSettings))
+	m.HandleFunc("PUT /api/admin/seo/settings", a.require("seoSettings", a.updateSEOSettings))
+	m.HandleFunc("POST /api/admin/seo/indexnow/key", a.require("seoSettings", a.generateIndexNowKey))
+	m.HandleFunc("POST /api/admin/seo/indexnow", a.require("seoSettings", a.submitIndexNow))
 	m.HandleFunc("PUT /api/admin/seo/{page}/{locale}", a.require("seo", a.updateSEO))
 	m.HandleFunc("PATCH /api/admin/seo/{page}/{locale}", a.require("seo", a.patchSEO))
 	m.HandleFunc("DELETE /api/admin/seo/{page}/{locale}", a.require("seo", a.deleteSEO))

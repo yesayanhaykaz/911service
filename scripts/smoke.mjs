@@ -156,14 +156,13 @@ try {
     await request(page, { method: 'DELETE', cookie });
   }
   assert((await text('/sitemaps/en.xml')).includes(origin + '/en/contact'));
-  const { settings } = await json('/api/public/site/hy');
-  await request('/api/admin/settings', { method: 'PUT', cookie, data: { ...settings, siteIndexable: false } });
+  await request('/api/admin/seo/indexing', { method: 'PUT', cookie, data: { siteIndexable: false } });
   try {
     assert(!((await text('/robots.txt')).includes('Sitemap:')));
     assert.match(await text('/en/contact'), /<meta name="robots" content="noindex, nofollow"/);
     assert(!((await text('/sitemap.xml')).includes('sitemaps/en.xml')));
   } finally {
-    await request('/api/admin/settings', { method: 'PUT', cookie, data: settings });
+    await request('/api/admin/seo/indexing', { method: 'PUT', cookie, data: { siteIndexable: true } });
   }
 
 } finally {

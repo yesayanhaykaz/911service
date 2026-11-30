@@ -39,16 +39,18 @@ Store encrypted PostgreSQL backups outside the deployment host and test restorin
 
 | Role | Access |
 | --- | --- |
-| Administrator | All sections, including product catalog, staff accounts, and activity log |
+| Administrator | All sections, including product catalog, staff accounts, activity log, and search & tracking settings |
 | Content editor | Localized site copy, pricing, device options, settings and SEO |
-| SEO Specialist | Page metadata, page texts and FAQs, image library, redirects, and indexing |
+| SEO Specialist | Page metadata, page texts and FAQs, image library, redirects, and search & tracking settings |
 | Booking operator | Filter requests, update status from intake to completion or cancellation, and record internal notes |
 
 Manage existing and new repair products at `/admin/products`. Products have Armenian, Russian and English content, an image, display price, sort order, and a draft or published state. Published products appear on the website and in eligible sitemaps. The repair request form includes published products. Choose the SEO Specialist role in Staff accounts to grant SEO access only.
 
 Open `/admin/cms/seo` for metadata, social previews, structured data, the image library, redirects, and indexing. Use `/admin/cms/page-texts` for headings, introductions, Markdown content, and on-page FAQs. Saving one section preserves the other section’s changes.
 
-Bookings appear in the repair request queue. Staff can change their own passwords in **My account**. Password changes, resets, and account access changes revoke established sessions. The public site uses an image-based Yandex counter when an ID is configured.
+Open `/admin/seo/settings` (administrators and SEO specialists) for search-engine verification tags and files, analytics and ad pixels, the Meta Conversions API, brand and social data, robots.txt, sitemap additions, and IndexNow. The settings are one database document cached for about 15 seconds. Saved values override the matching environment variables listed in `.env.example`. Tags load only after cookie consent, Google Consent Mode v2 defaults to denied, and each configured tag's hosts are added to the Content-Security-Policy.
+
+Bookings appear in the repair request queue. Staff can change their own passwords in **My account**. Password changes, resets, and account access changes revoke established sessions. 
 
 Armenian keeps the existing unprefixed URLs. Russian and English use `/ru` and `/en`. SEO overrides are published by page and language. The sitemap index at `/sitemap.xml` links to three localized sitemaps. The sitemaps omit pages flagged noindex or canonicalized to a different URL.
 

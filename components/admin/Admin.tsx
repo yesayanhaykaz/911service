@@ -3,12 +3,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, ClipboardList, FileText, Globe, KeyRound, LogOut, Package, ScanSearch, Search, Settings as SettingsIcon, Shield, Users } from 'lucide-react';
+import { ArrowUpRight, ClipboardList, FileText, Globe, KeyRound, LogOut, Package, Radar, ScanSearch, Search, Settings as SettingsIcon, Shield, Users } from 'lucide-react';
 import { APIError, api, field, formData, Label, Loading, Notice, panel, primary, roles, secondary, useAction, type Staff } from './shared';
 import { Bookings } from './Bookings';
 import { Content, SiteSettings } from './Publishing';
 import { Products } from './Products';
 import { SEOPageEditor, SEOWorkspace } from './SEO';
+import { SEOSettings } from './SEOSettings';
 import { StaffAccounts, Audit } from './Staff';
 
 const sections = [
@@ -17,6 +18,7 @@ const sections = [
   { id: 'content', path: '/admin/content', group: 'Content', label: 'Site content', icon: FileText, access: ['admin', 'editor'] },
   { id: 'seo', path: '/admin/cms/seo', group: 'SEO', label: 'SEO workspace', icon: Search, access: ['admin', 'editor', 'seo'] },
   { id: 'texts', path: '/admin/cms/page-texts', group: 'SEO', label: 'Page texts', icon: ScanSearch, access: ['admin', 'editor', 'seo'] },
+  { id: 'seoSettings', path: '/admin/seo/settings', group: 'SEO', label: 'Search & tracking', icon: Radar, access: ['admin', 'seo'] },
   { id: 'settings', path: '/admin/settings', group: 'Administration', label: 'Business settings', icon: SettingsIcon, access: ['admin', 'editor'] },
   { id: 'staff', path: '/admin/users', group: 'Administration', label: 'Staff accounts', icon: Users, access: ['admin'] },
   { id: 'audit', path: '/admin/audit', group: 'Administration', label: 'Activity log', icon: Shield, access: ['admin'] },
@@ -83,8 +85,8 @@ function Console({ user, onLogout }: { user: Staff; onLogout: () => void }) {
   const hasAccess = navigation.some(({ id }) => id === section);
   const logout = useAction();
   const views = {
-    products: <Products />, bookings: <Bookings />, content: <Content />, seo: <SEOWorkspace />,
-    texts: <SEOPageEditor mode="texts" />, settings: <SiteSettings />,
+    products: <Products />, bookings: <Bookings />, content: <Content />, seo: <SEOWorkspace canManageSettings={user.role === 'admin' || user.role === 'seo'} />,
+    texts: <SEOPageEditor mode="texts" />, seoSettings: <SEOSettings />, settings: <SiteSettings />,
     staff: <StaffAccounts user={user} />, audit: <Audit />, account: <Account user={user} onLogout={onLogout} />,
   };
   return <div className="min-h-screen bg-slate-100 text-slate-900 lg:grid lg:grid-cols-[244px_minmax(0,1fr)]">

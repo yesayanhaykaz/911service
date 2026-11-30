@@ -160,7 +160,7 @@ func (a *app) require(permission string, next func(http.ResponseWriter, *http.Re
 			failure(w, r, err)
 			return
 		}
-		allowed := permission == "" || u.Role == "admin" || permission == "bookings" && u.Role == "operator" || permission == "content" && u.Role == "editor" || permission == "seo" && (u.Role == "seo" || u.Role == "editor")
+		allowed := permission == "" || u.Role == "admin" || permission == "bookings" && u.Role == "operator" || permission == "content" && u.Role == "editor" || permission == "seo" && (u.Role == "seo" || u.Role == "editor") || permission == "seoSettings" && u.Role == "seo"
 		if !allowed {
 			problem(w, 403, "Permission denied")
 			return

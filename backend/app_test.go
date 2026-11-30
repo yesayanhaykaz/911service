@@ -112,6 +112,7 @@ func TestApplication(t *testing.T) {
 		t.Fatal("Saving metadata overwrote the page text")
 	}
 	call("PUT", "/api/admin/seo/indexing", `{"siteIndexable":true}`, specialist, 200)
+	testSEOSettings(t, call, specialist, editor, operator)
 	call("GET", "/api/admin/users", "", editor, 403)
 	call("GET", "/api/admin/bookings", "", editor, 403)
 	call("GET", "/api/admin/bookings", "", operator, 200)

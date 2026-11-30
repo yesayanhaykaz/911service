@@ -6,6 +6,7 @@ import { Phone, MessageCircle, MapPin, Clock } from 'lucide-react';
 import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
 import { usePhoneProps } from '@/hooks/useIsMobile';
 import { servicePath } from '@/lib/site';
+import { CookieSettingsButton } from '@/components/Tracking';
 
 export default function Footer() {
   const { t, lang, settings, products } = useLang();
@@ -108,6 +109,7 @@ export default function Footer() {
 
         <div className="mt-16 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-white/25 text-sm">{t.footer.copyright}</p>
+          <CookieSettingsButton className="text-white/40 text-sm hover:text-white/70 transition-colors" />
           <p className="text-white/20 text-xs">{t.footer.seo}</p>
         </div>
       </div>
