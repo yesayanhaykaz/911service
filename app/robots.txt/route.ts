@@ -1,10 +1,16 @@
 import { loadSite } from '@/lib/public-api';
 import { aiTrainingCrawlers, loadSEOSettings } from '@/lib/seo-settings';
 import { siteURL } from '@/lib/site';
+import { unavailableOnError } from '@/lib/sitemap';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export function GET() {
+  // A failed robots.txt must not read as "allow everything" or an outage of the whole site, so it is a retryable 503.
+  return unavailableOnError(build);
+}
+
+async function build() {
   const [{ settings }, seo] = await Promise.all([loadSite('hy'), loadSEOSettings()]);
   // The hide-site switch is read live through the site settings, so it applies immediately.
   const hidden = !settings.siteIndexable;

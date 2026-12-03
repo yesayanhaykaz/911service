@@ -7,6 +7,7 @@ import { useState, type FormEvent } from 'react';
 import type { Lang } from '@/locales';
 import { languages, localPath, pages, type FAQ, type SEO, type SiteData } from '@/lib/site';
 import SEOTextBody from '@/components/SEOTextBody';
+import { hasSchemaType } from '@/lib/structured-data';
 import { LanguageSelect } from './Publishing';
 import { AssetSelect, MediaLibrary, Redirects } from './SEOAssets';
 import { api, field, humanize, Label, Loading, Notice, panel, primary, secondary, useAction, useData } from './shared';
@@ -140,8 +141,8 @@ function MetadataForm({ page, locale, row, onSave }: EditorProps) {
     <div className={panel + ' space-y-5'}>
       <div className="space-y-4">
         <h3 className="font-semibold">Search metadata</h3>
-        <Label name="Search title"><input className={field} value={draft.title} maxLength={180} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Label>
-        <Label name="Meta description"><textarea className={field} rows={3} value={draft.description} maxLength={400} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></Label>
+        <Label name={'Search title · ' + [...draft.title].length + ' characters (30–60 recommended, empty = default)'}><input className={field} value={draft.title} maxLength={180} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Label>
+        <Label name={'Meta description · ' + [...draft.description].length + ' characters (70–160 recommended, empty = default)'}><textarea className={field} rows={3} value={draft.description} maxLength={400} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></Label>
         <Label name="Canonical URL"><input className={field} type="url" value={draft.canonical} maxLength={2000} onChange={(e) => setDraft({ ...draft, canonical: e.target.value })} /></Label>
         <Label name="Focus keyword"><input className={field} value={draft.focusKeyword} maxLength={180} onChange={(e) => setDraft({ ...draft, focusKeyword: e.target.value })} /></Label>
         <div className="flex flex-wrap gap-4 text-sm">
@@ -162,7 +163,14 @@ function MetadataForm({ page, locale, row, onSave }: EditorProps) {
         <div className="flex flex-wrap gap-2">
           <button type="button" className={secondary} disabled={!!code.trim()} onClick={() => addSchema('breadcrumb')}>Breadcrumb template</button>
           <button type="button" className={secondary} disabled={!!code.trim()} onClick={() => addSchema('faq')}>FAQ template</button>
+          {page.published && <a className={secondary} target="_blank" rel="noreferrer"
+            href={'https://search.google.com/test/rich-results?url=' + encodeURIComponent(publicURL(page.path, locale))}>
+            Google Rich Results test <ArrowUpRight size={14} /></a>}
         </div>
+        {code.trim() && (structuredError(code) ?
+          <p className="text-sm text-red-700">{structuredError(code)}</p> :
+          <p className="text-sm text-emerald-700">Valid JSON-LD{hasFAQ(code) && row?.faqs?.length ?
+            '. It contains a FAQPage, so it replaces the FAQ schema generated from this page\'s FAQs.' : ''}</p>)}
       </details>
       <Notice error={action.error} done={action.done} />
       <div className="flex flex-wrap gap-3">
@@ -188,16 +196,99 @@ function MetadataForm({ page, locale, row, onSave }: EditorProps) {
         <p className="break-words text-sm font-semibold text-slate-900">{draft.ogTitle || title}</p>
         <p className="break-words text-sm text-slate-600">{draft.ogDescription || draft.description || 'Social description'}</p>
       </div>
-      <div className={panel + ' space-y-2 text-sm text-slate-600'}>
-        <h3 className="font-semibold text-slate-900">Page checks</h3>
-        <p>Search title · {draft.title.length} characters</p>
-        <p>Description · {draft.description.length} characters</p>
-        <p>{draft.noindex ? 'Excluded from search' : 'Page indexing allowed'}</p>
-        {keyword && <p>{[draft.title, draft.description].some((text) => text.toLowerCase().includes(keyword)) ?
-          'Focus keyword appears in search metadata' : 'Focus keyword is missing from search metadata'}</p>}
-      </div>
+      <PageChecks draft={draft} row={row} code={code} />
     </aside>
   </form>;
+}
+
+const siteOrigin = 'https://911service.am';
+function publicURL(path: string, locale: Lang) {
+  return siteOrigin + localPath(path, locale);
+}
+
+function structuredError(code: string) {
+  if (!code.trim()) return '';
+  try {
+    const value: unknown = JSON.parse(code);
+    const items = Array.isArray(value) ? value : [value];
+    if (!items.length || items.some((item) => !item || typeof item !== 'object' || Array.isArray(item))) return 'Structured data must be a JSON object or an array of objects.';
+    if (code.length > 16384) return 'Structured data must be up to 16 KB.';
+    return '';
+  } catch (error) {
+    return 'Invalid JSON: ' + (error instanceof Error ? error.message : 'check the syntax');
+  }
+}
+
+function hasFAQ(code: string) {
+  try { return hasSchemaType(JSON.parse(code), 'FAQPage'); }
+  catch { return false; }
+}
+
+const plainText = (markdown: string) => markdown.replace(/```[\s\S]*?```/g, ' ').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[#*_>`|~-]+/g, ' ');
+const words = (text: string) => text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+
+type Check = { state: 'good' | 'warn' | 'info'; label: string };
+
+/** On-page checks for the page's metadata and its page text, like Hamematir's SEO score. */
+function PageChecks({ draft, row, code }: { draft: ReturnType<typeof metadata>; row?: SEO; code: string }) {
+  const keyword = draft.focusKeyword.trim().toLowerCase();
+  const body = row?.bodyMarkdown ?? row?.body ?? '';
+  const h1 = row?.h1 || '';
+  const intro = row?.intro || '';
+  const text = plainText(intro + '\n' + body);
+  const wordCount = words(text);
+  const titleLength = [...draft.title].length;
+  const descriptionLength = [...draft.description].length;
+  const links = [...body.matchAll(/\]\((\/[^)\s]*|https:\/\/911service\.am[^)\s]*)\)/g)].length;
+  const firstParagraph = (intro || body.split(/\n\s*\n/).find((part) => part.trim() && !part.trim().startsWith('#')) || '').toLowerCase();
+  const checks: Check[] = [
+    !draft.title ? { state: 'info', label: 'Search title uses the default' } :
+      titleLength >= 30 && titleLength <= 60 ? { state: 'good', label: 'Search title length is good (' + titleLength + ')' } :
+        { state: 'warn', label: 'Search title is ' + titleLength + ' characters; aim for 30–60' },
+    !draft.description ? { state: 'info', label: 'Meta description uses the default' } :
+      descriptionLength >= 70 && descriptionLength <= 160 ? { state: 'good', label: 'Meta description length is good (' + descriptionLength + ')' } :
+        { state: 'warn', label: 'Meta description is ' + descriptionLength + ' characters; aim for 70–160' },
+    h1 ? { state: 'good', label: 'Custom H1 is set (Page texts)' } : { state: 'info', label: 'H1 uses the page’s default heading' },
+    wordCount >= 300 ? { state: 'good', label: 'Page text has ' + wordCount + ' words' } :
+      { state: 'warn', label: 'Page text has ' + wordCount + ' words; 300+ helps search ranking' },
+    /^##\s/m.test(body) ? { state: 'good', label: 'Page text has H2 subheadings' } : { state: 'warn', label: 'Add H2 subheadings (## Heading) to the page text' },
+    links ? { state: 'good', label: links + ' internal link' + (links === 1 ? '' : 's') + ' in the page text' } :
+      { state: 'warn', label: 'Add internal links to other pages in the page text' },
+    draft.ogImage ? { state: 'good', label: 'Social image is set' } : { state: 'info', label: 'Social image uses the product image or default share image' },
+    draft.noindex ? { state: 'warn', label: 'No index: this page is excluded from search' } : { state: 'good', label: 'Page indexing allowed' },
+    draft.canonical ? { state: 'info', label: 'Canonical points to ' + draft.canonical } : { state: 'good', label: 'Canonical is the page itself' },
+    structuredError(code) ? { state: 'warn', label: 'Structured data is not valid JSON' } :
+      code.trim() ? { state: 'good', label: 'Custom structured data is valid' } : { state: 'info', label: 'Only the automatic structured data is used' },
+  ];
+  if (keyword) {
+    // A field left at its default is not judged, since the default text is not known here.
+    const keywordIn = (value: string, name: string): Check => !value ? { state: 'info', label: 'Focus keyword in the ' + name + ': set a custom ' + name + ' to check' } :
+      value.toLowerCase().includes(keyword) ? { state: 'good', label: 'Focus keyword is in the ' + name } : { state: 'warn', label: 'Focus keyword is missing from the ' + name };
+    const count = text.toLowerCase().split(keyword).length - 1;
+    checks.push(
+      keywordIn(draft.title, 'search title'),
+      keywordIn(draft.description, 'meta description'),
+      keywordIn(h1, 'H1'),
+      firstParagraph.includes(keyword) ? { state: 'good', label: 'Focus keyword is in the first paragraph' } : { state: 'warn', label: 'Focus keyword is missing from the first paragraph' },
+      count ? { state: 'good', label: 'Focus keyword appears ' + count + ' time' + (count === 1 ? '' : 's') + ' in the page text' } : { state: 'warn', label: 'Focus keyword does not appear in the page text' },
+    );
+  }
+  const scored = checks.filter(({ state }) => state !== 'info');
+  const score = scored.length ? Math.round(100 * scored.filter(({ state }) => state === 'good').length / scored.length) : 100;
+  const colors = { good: 'bg-emerald-500', warn: 'bg-amber-500', info: 'bg-slate-300' };
+  return <div className={panel + ' space-y-3 text-sm text-slate-600'}>
+    <div className="flex items-center justify-between gap-2">
+      <h3 className="font-semibold text-slate-900">SEO checks</h3>
+      <span className={'rounded-full px-2.5 py-0.5 text-xs font-bold ' + (score >= 80 ? 'bg-emerald-100 text-emerald-800' : score >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800')}>{score}/100</span>
+    </div>
+    <ul className="space-y-1.5">
+      {checks.map(({ state, label }) => <li key={label} className="flex gap-2">
+        <span aria-hidden className={'mt-1.5 h-2 w-2 shrink-0 rounded-full ' + colors[state]} />
+        <span><span className="sr-only">{state === 'good' ? 'Passed: ' : state === 'warn' ? 'Needs work: ' : 'Note: '}</span>{label}</span>
+      </li>)}
+    </ul>
+    <p className="text-xs text-slate-500">Page-text checks use the published H1, introduction and text from Page texts.</p>
+  </div>;
 }
 
 function PageTextForm({ page, locale, row, onSave }: EditorProps) {

@@ -88,27 +88,33 @@ type Redirect = { id: number; fromPath: string; toPath: string; statusCode: numb
 export function Redirects() {
   const { data, error, reload, update } = useData<Redirect[]>('admin/seo/redirects');
   const [open, setOpen] = useState<number | 'new' | null>(null);
+  const [search, setSearch] = useState('');
   if (!data) return <Loading error={error} retry={reload} />;
   const selected = data.find(({ id }) => id === open);
+  const query = search.trim().toLowerCase();
+  const shown = query ? data.filter(({ fromPath, toPath }) => (fromPath + ' ' + toPath).toLowerCase().includes(query)) : data;
   return <div className="space-y-4">
     <div className="flex items-center justify-between gap-3">
-      <p className="text-sm text-slate-600">Send visitors from an old URL to its new location.</p>
+      <p className="text-sm text-slate-600">Send visitors from an old URL to its new location. {data.length} redirect{data.length === 1 ? '' : 's'},
+        {' '}{data.reduce((sum, { hits }) => sum + hits, 0)} hits in total.</p>
       <button className={primary} onClick={() => setOpen('new')}><Plus size={16} /> Add redirect</button>
     </div>
     {(open === 'new' || selected) && <RedirectForm key={open} selected={selected} onClose={() => setOpen(null)}
       onSave={(next) => { update((items) => [next, ...items.filter((item) => item.id !== next.id)]); setOpen(null); }}
       onDelete={(id) => { update((items) => items.filter((item) => item.id !== id)); setOpen(null); }} />}
+    {data.length > 0 && <Label name="Search redirects"><input type="search" className={field + ' max-w-md'} value={search}
+      placeholder="/old-path" onChange={(e) => setSearch(e.target.value)} /></Label>}
     <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
       <table className="w-full text-left text-sm">
         <thead className="bg-slate-50"><tr>{['From', 'To', 'Code', 'Status', 'Hits', 'Actions'].map((name) =>
           <th scope="col" key={name} className="px-4 py-3">{name}</th>)}</tr></thead>
         <tbody className="divide-y divide-slate-100">
-          {data.map((row) => <tr key={row.id}>
+          {shown.map((row) => <tr key={row.id}>
             <td className="px-4 py-3 font-mono">{row.fromPath}</td><td className="px-4 py-3 font-mono">{row.toPath}</td>
             <td className="px-4 py-3">{row.statusCode}</td><td className="px-4 py-3">{row.enabled ? 'Enabled' : 'Disabled'}</td>
             <td className="px-4 py-3">{row.hits}</td><td className="px-4 py-3"><button className={secondary} onClick={() => setOpen(row.id)}>Edit</button></td>
           </tr>)}
-          {!data.length && <tr><td className="p-5 text-slate-600" colSpan={6}>No redirects configured.</td></tr>}
+          {!shown.length && <tr><td className="p-5 text-slate-600" colSpan={6}>{data.length ? 'No redirects match the search.' : 'No redirects configured.'}</td></tr>}
         </tbody>
       </table>
     </div>

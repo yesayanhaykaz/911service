@@ -2,6 +2,7 @@ import type { Lang, Locale } from '@/locales';
 import { jsonLd, pageURL } from '@/lib/seo';
 import type { Product, SEO, Settings } from '@/lib/site';
 import type { SEOSettings } from '@/lib/seo-settings';
+import { hasSchemaType } from '@/lib/structured-data';
 
 export default function JsonLd({ page, locale, content, settings, seo, products, product, brand, pageName, crumbs: extraCrumbs = [], graph: extraGraph = [] }: {
   page: string;
@@ -84,7 +85,8 @@ export default function JsonLd({ page, locale, content, settings, seo, products,
     provider: { '@id': business['@id'] },
     areaServed: business.areaServed,
   });
-  if (seo?.faqs?.length) graph.push({
+  // A FAQPage written by hand in the page's JSON-LD replaces the generated one, so search engines see a single FAQPage.
+  if (seo?.faqs?.length && !hasSchemaType(seo.jsonLd, 'FAQPage')) graph.push({
     '@type': 'FAQPage',
     mainEntity: seo.faqs.map(({ question, answer }) => ({
       '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },

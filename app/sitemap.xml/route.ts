@@ -1,9 +1,13 @@
 import { languages, siteURL } from '@/lib/site';
-import { xml, xmlResponse } from '@/lib/sitemap';
+import { unavailableOnError, xml, xmlResponse } from '@/lib/sitemap';
 import { loadSite } from '@/lib/public-api';
 import { loadSEOSettings } from '@/lib/seo-settings';
 
-export async function GET() {
+export function GET() {
+  return unavailableOnError(build);
+}
+
+async function build() {
   const [{ settings }, seo] = await Promise.all([loadSite('hy'), loadSEOSettings()]);
   const files = settings.siteIndexable ? [...languages, ...(seo.sitemapExtraURLs?.length ? ['extra'] : [])] : [];
   const entries = files.map((name) =>

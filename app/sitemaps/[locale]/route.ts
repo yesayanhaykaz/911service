@@ -4,7 +4,7 @@ import { kindOfSegment, listingPages, postURL } from '@/lib/posts';
 import { alternates, canonicalURL, isIndexable, pageSEO, pageURL } from '@/lib/seo';
 import { excludedFromSitemap, loadSEOSettings } from '@/lib/seo-settings';
 import { catalogPages, isLanguage, siteURL } from '@/lib/site';
-import { xml, xmlResponse } from '@/lib/sitemap';
+import { unavailableOnError, xml, xmlResponse } from '@/lib/sitemap';
 
 const namespaces = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"';
 
@@ -15,6 +15,10 @@ function absolute(value: string) {
 
 export async function GET(_: Request, { params }: { params: Promise<{ locale: string }> }) {
   const { locale: filename } = await params;
+  return unavailableOnError(() => build(filename));
+}
+
+async function build(filename: string) {
   const name = filename.slice(0, -4);
   if (!filename.endsWith('.xml')) return new Response(null, { status: 404 });
   if (name === 'extra') return extraSitemap();
