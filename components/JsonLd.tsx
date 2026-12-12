@@ -1,5 +1,5 @@
 import type { Lang, Locale } from '@/locales';
-import { jsonLd, pageURL } from '@/lib/seo';
+import { jsonLd, pageCopy, pageURL } from '@/lib/seo';
 import type { Product, SEO, Settings } from '@/lib/site';
 import type { SEOSettings } from '@/lib/seo-settings';
 import { hasSchemaType } from '@/lib/structured-data';
@@ -27,7 +27,7 @@ export default function JsonLd({ page, locale, content, settings, seo, products,
     '@type': 'LocalBusiness',
     '@id': base + '#business',
     name: settings.businessName,
-    description: content.hero.subtitle,
+    description: content.home.hero.subtitle,
     url: base,
     telephone: settings.phone,
     image: share ? [share, logo] : logo,
@@ -46,7 +46,7 @@ export default function JsonLd({ page, locale, content, settings, seo, products,
     contactPoint: { '@type': 'ContactPoint', telephone: settings.phone, availableLanguage: ['hy', 'ru', 'en'] },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: content.nav.services,
+      name: content.ui.nav.services,
       itemListElement: products.map(({ slug, translations }) => ({
         '@type': 'Offer',
         itemOffered: { '@type': 'Service', name: translations[locale].name, url: pageURL('services.' + slug, locale) },
@@ -63,13 +63,9 @@ export default function JsonLd({ page, locale, content, settings, seo, products,
   };
   const graph: object[] = [business, website];
   if (page !== 'home') {
-    const crumbs = [{ name: content.nav.home, url: pageURL('home', locale) }];
-    if (page.startsWith('services')) crumbs.push({ name: content.nav.services, url: pageURL('services', locale) });
+    const crumbs = [{ name: content.ui.nav.home, url: pageURL('home', locale) }];
     if (product) crumbs.push({ name: product.translations[locale].name, url: pageURL(page, locale) });
-    else if (page !== 'services') {
-      const names: Record<string, string> = { pricing: content.nav.pricing, about: content.nav.about, contact: content.nav.contact };
-      crumbs.push({ name: names[page] || pageName || page, url: pageURL(page, locale) });
-    }
+    else crumbs.push({ name: pageName || pageCopy(page, content).name, url: pageURL(page, locale) });
     crumbs.push(...extraCrumbs);
     graph.push({
       '@type': 'BreadcrumbList',

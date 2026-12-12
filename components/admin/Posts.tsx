@@ -419,7 +419,7 @@ function SEOChecklist({ draft, locale }: { draft: Draft; locale: Lang }) {
       { ok: tableOfContents(text.body).length >= 2, label: 'Two or more ## headings' },
       { ok: !!draft.coverImage, label: 'Cover image chosen' },
       { ok: !draft.coverImage || !!text.coverAlt, label: 'Cover image has alt text' },
-      { ok: /\]\(\/(services|contact|guides|blog|news)/.test(text.body) || draft.productSlugs.length > 0, label: 'Links to a service or another article' },
+      { ok: /\]\(\/(?:(?:ru|en)\/)?[a-z0-9-]+/.test(text.body) || draft.productSlugs.length > 0, label: 'Links to a service or another article' },
     ];
   }, [draft.coverImage, draft.productSlugs.length, text]);
   return <details className="rounded-lg border border-slate-200 p-4">

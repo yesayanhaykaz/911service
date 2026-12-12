@@ -16,23 +16,23 @@ export function LanguageSelect({ value, onChange }: { value: Lang; onChange: (lo
 
 export function Content() {
   const [locale, setLocale] = useState<Lang>('hy');
-  const [section, setSection] = useState('hero');
+  const [section, setSection] = useState('home');
   const { data, error, reload, update } = useData<SiteData>('public/site/' + locale);
-  const sections = Object.entries(data?.content || {}).filter(([key]) => !['lang', 'services_list'].includes(key));
+  const sections = Object.entries(data?.content || {}).filter(([key]) => !['lang', 'langLabel'].includes(key));
   return <div className="space-y-5">
     <div className="flex flex-wrap items-end gap-4">
       <LanguageSelect value={locale} onChange={setLocale} />
       <Label name="Content section">
         <select className={field} disabled={!data} value={section} onChange={(e) => setSection(e.target.value)}>
-          {sections.map(([key]) => <option key={key} value={key}>{key === 'servicePages' ? 'Shared repair page labels' : humanize(key)}</option>)}
+          {sections.map(([key]) => <option key={key} value={key}>{humanize(key)}</option>)}
         </select>
       </Label>
       <a href={localPath('/', locale)} target="_blank" rel="noreferrer" className={secondary}>Preview website <ArrowUpRight size={15} /></a>
     </div>
     {data ? <ContentEditor key={locale + section} locale={locale} section={section}
-      value={(section === 'servicePages' ? data.content.servicePages.shared : sections.find(([key]) => key === section)?.[1]) as ContentValue}
-      payload={(draft) => section === 'servicePages' ? { ...data.content.servicePages, shared: draft } : draft}
-      onSave={(value) => update((site) => ({ ...site, content: { ...site.content, [section]: section === 'servicePages' ? { ...site.content.servicePages, shared: value } : value } }))} /> : <Loading error={error} retry={reload} />}
+      value={sections.find(([key]) => key === section)?.[1] as ContentValue}
+      payload={(draft) => draft}
+      onSave={(value) => update((site) => ({ ...site, content: { ...site.content, [section]: value } }))} /> : <Loading error={error} retry={reload} />}
   </div>;
 }
 

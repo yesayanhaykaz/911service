@@ -359,7 +359,7 @@ function Sitemap({ draft, set, error }: SectionProps) {
       <Input name="sitemapExtraURLs" label="Extra URLs" multiline rows={4} mono value={draft.sitemapExtraURLs} onChange={(v) => set('sitemapExtraURLs', v)} error={error}
         placeholder={'/landing-page\nhttps://911service.am/en/promo'} hint="Paths or full URLs on this site, one per line. Listed in /sitemaps/extra.xml." />
       <Input name="sitemapExcludePaths" label="Excluded paths" multiline rows={4} mono value={draft.sitemapExcludePaths} onChange={(v) => set('sitemapExcludePaths', v)} error={error}
-        placeholder={'/pricing\n/en/services/*'} hint="Exact paths, or end with * to exclude everything under a prefix." />
+        placeholder={'/terms\n/en/blog/*'} hint="Exact paths, or end with * to exclude everything under a prefix." />
     </div>
   </Section>;
 }
@@ -411,7 +411,7 @@ function IndexNow({ view, onSaved, dirty }: { view: View; onSaved: (view: View) 
       <div className="space-y-1.5">
         <label htmlFor="seo-indexNowURLs" className="block text-sm font-medium text-slate-700">Specific URLs</label>
         <textarea id="seo-indexNowURLs" rows={3} className={field + ' font-mono'} value={urls} onChange={(e) => setURLs(e.target.value)}
-          placeholder={'/services/coffee-machine\n' + view.origin + '/en/pricing'} spellCheck={false} />
+          placeholder={'/kofei-aparatneri-veranorogum\n' + view.origin + '/en/about'} spellCheck={false} />
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={secondary} disabled={submit.busy || !effectiveKey || !urls.trim()}

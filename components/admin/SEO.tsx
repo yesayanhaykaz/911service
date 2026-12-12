@@ -47,7 +47,7 @@ export function SEOPageEditor({ mode }: { mode: 'metadata' | 'texts' }) {
     retry={() => { records.reload(); products.reload(); }} />;
   const groups = [
     { name: 'Main pages', items: Object.entries(pages).map(([key, path]) => ({ key, label: humanize(key), path, published: true })) },
-    { name: 'Product pages', items: products.data.map(({ slug, name, published }) => ({ key: 'services.' + slug, label: name, path: '/services/' + slug, published })) },
+    { name: 'Product pages', items: products.data.map(({ slug, name, published }) => ({ key: 'services.' + slug, label: name, path: '/' + slug, published })) },
   ];
   const chosen = groups.flatMap(({ items }) => items).find(({ key }) => key === page) || groups[0].items[0];
   const row = records.data.find(({ page: key, locale: lang }) => key === chosen.key && lang === locale);

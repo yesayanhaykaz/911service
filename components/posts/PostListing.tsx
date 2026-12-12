@@ -55,27 +55,25 @@ export default function PostListing({ page, locale, posts, query }: {
   const [first, ...rest] = state.shown;
   const showFeatured = state.current === 1 && !!first;
   const chip = 'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors';
-  return <div className="pt-20">
-    <section className="relative overflow-hidden bg-[#080808] py-20">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
-      <div className="absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-blue-600/10 blur-3xl" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-white/50">
-          <Link href={localPath('/', locale)} className="hover:text-white">911 Service</Link>
-          <span className="mx-2">/</span><span className="text-white/80">{labels.listingTitles[page]}</span>
+  return <div>
+    <section className="pb-10 pt-32 sm:pt-40">
+      <div className="shell">
+        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-neutral-500">
+          <Link href={localPath('/', locale)} className="hover:text-neutral-900">911 Service</Link>
+          <span className="mx-2">/</span><span className="text-neutral-900">{labels.listingTitles[page]}</span>
         </nav>
-        <PageHeading className="mb-5 text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">{labels.listingTitles[page]}</PageHeading>
-        <p className="max-w-2xl text-lg leading-relaxed text-white/60">{labels.listingLeads[page]}</p>
+        <PageHeading className="mb-5 break-words text-[32px] font-bold leading-tight tracking-tight text-neutral-950 sm:text-5xl">{labels.listingTitles[page]}</PageHeading>
+        <p className="max-w-2xl text-lg leading-8 text-neutral-500">{labels.listingLeads[page]}</p>
         {sections.length > 1 && <div className="mt-8 flex flex-wrap gap-2">
           {sections.map((other) => <Link key={other} href={localPath('/' + other, locale)} aria-current={other === page ? 'page' : undefined}
-            className={'rounded-xl px-4 py-2 text-sm font-semibold transition-colors ' + (other === page ? 'bg-blue-600 text-white' : 'bg-white/5 text-white/70 hover:bg-white/10 hover:text-white')}>
+            className={'rounded-full px-4 py-2 text-sm font-semibold transition-colors ' + (other === page ? 'bg-neutral-950 text-white' : 'border border-neutral-200 text-neutral-700 hover:border-neutral-300')}>
             {labels.listingTitles[other]}
           </Link>)}
         </div>}
       </div>
     </section>
-    <section className="bg-gray-50 py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="pb-20 sm:pb-28">
+      <div className="shell">
         {state.categories.length > 0 && <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <ul className="flex flex-wrap gap-2" aria-label={labels.categories}>
             <li><Link href={href({})} scroll={false} aria-current={state.category ? undefined : 'page'}

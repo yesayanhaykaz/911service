@@ -162,7 +162,14 @@ func TestSEOAssets(t *testing.T) {
 	}
 	redirects := call("GET", "/api/admin/seo/redirects", "", 200)
 	var records []seoRedirect
-	if err := json.Unmarshal(redirects.Body.Bytes(), &records); err != nil || len(records) != 1 || records[0].Hits != 1 {
+	if err := json.Unmarshal(redirects.Body.Bytes(), &records); err != nil {
+		t.Fatal(err)
+	}
+	hits := map[string]int64{}
+	for _, record := range records {
+		hits[record.FromPath] = record.Hits
+	}
+	if hits["/old-about"] != 1 || hits["/services/coffee-machine"] != 0 {
 		t.Fatalf("expected one redirect hit: %s", redirects.Body)
 	}
 	if active := call("GET", "/api/public/redirects", "", 200); !strings.Contains(active.Body.String(), "/old-about") {

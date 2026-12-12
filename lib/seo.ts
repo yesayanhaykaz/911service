@@ -38,15 +38,24 @@ export function alternates(page: string, rows: SEO[], settings: Settings, redire
   return urls;
 }
 
+/** The title and introduction a fixed page shows, used when its SEO fields are empty. */
+export function pageCopy(page: string, t: Locale) {
+  switch (page) {
+    case 'about': return { title: t.aboutPage.title, description: t.aboutPage.lead, name: t.ui.nav.about };
+    case 'contact': return { title: t.contactPage.title, description: t.contactPage.lead, name: t.ui.nav.contact };
+    case 'terms': return { title: t.legal.terms.title, description: t.legal.terms.lead, name: t.legal.terms.title };
+    case 'privacy': return { title: t.legal.privacy.title, description: t.legal.privacy.lead, name: t.legal.privacy.title };
+    default: return { title: t.home.hero.title, description: t.home.hero.subtitle, name: t.ui.nav.home };
+  }
+}
+
 export function metadataFor(page: string, locale: Lang, t: Locale, s: Settings, rows: SEO[], redirects: ReadonlySet<string>, product?: Product, brand?: SEOSettings,
   fallback?: { title: string; description: string }): Metadata {
   const row = pageSEO(rows, page, locale);
   const detail = product?.translations[locale];
-  const section = page === 'about' ? t.about : page === 'contact' ? t.contact : page === 'pricing' ? t.pricing : t.services;
-  const localizedTitle = fallback ? fallback.title : detail ? detail.name :
-    page === 'home' ? [t.hero.title_line1, t.hero.title_line2].join(' ') :
-      [section.title, section.title_accent, 'title_end' in section ? section.title_end : ''].filter(Boolean).join(' ');
-  const localizedDescription = fallback?.description || detail?.description || (page === 'home' ? t.hero.subtitle : section.subtitle);
+  const copy = pageCopy(page, t);
+  const localizedTitle = fallback ? fallback.title : detail ? detail.name : copy.title;
+  const localizedDescription = fallback?.description || detail?.description || copy.description;
   const original = defaults[page];
   const title = row?.title || (!product && locale === 'en' && typeof original?.title === 'string' ?
     original.title : localizedTitle + ' | ' + s.businessName);

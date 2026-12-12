@@ -108,8 +108,9 @@ func TestCatalogCRUD(t *testing.T) {
 	public := "/api/public/catalog"
 	admin := "/api/admin/products"
 	rows := items(public, nil)
-	if len(rows) != 9 || rows[0].Slug != "coffee-machine" || rows[0].LegacyKey != "coffeeMachine" ||
-		rows[0].Image != "/existing-photo.jpg" || rows[0].Translations["en"].Name != "Existing custom name" {
+	// The 2026 redesign keeps five main services at new addresses and the uploaded photo.
+	if len(rows) != 5 || rows[0].Slug != "kofei-aparatneri-veranorogum" || rows[0].LegacyKey != "coffeeMachine" ||
+		rows[0].Image != "/existing-photo.jpg" || rows[0].Translations["en"].Name != "Coffee Machine Repair" || rows[4].Slug != "tesaxcikneri-texadrum" {
 		t.Fatalf("current production edits did not migrate: %#v", rows)
 	}
 	call("GET", admin, nil, nil, 401)
@@ -126,6 +127,8 @@ func TestCatalogCRUD(t *testing.T) {
 	call("POST", admin, product, seo, 403)
 	product["slug"] = "invalid/slug"
 	call("POST", admin, product, owner, 422)
+	product["slug"] = "about" // service pages share the top level with the fixed pages
+	call("POST", admin, product, owner, 422)
 	product["slug"] = "new-model"
 	product["image"] = "https://unsupported.example/photo.jpg"
 	call("POST", admin, product, owner, 422)
@@ -134,21 +137,21 @@ func TestCatalogCRUD(t *testing.T) {
 	if err := json.Unmarshal(call("POST", admin, product, owner, 201).Body.Bytes(), &created); err != nil {
 		t.Fatal(err)
 	}
-	if created.ID < 1 || created.Image != "/logo.jpg" || len(items(public, nil)) != 9 || len(items(admin, owner)) != 10 {
+	if created.ID < 1 || created.Image != "/logo.jpg" || len(items(public, nil)) != 5 || len(items(admin, owner)) != 11 {
 		t.Fatalf("new draft visibility or default image incorrect: %#v", created)
 	}
 	call("POST", admin, product, owner, 409)
 	url := fmt.Sprintf("%s/%d", admin, created.ID)
 	product["published"] = true
 	call("PUT", url, product, owner, 200)
-	if rows := items(public, nil); len(rows) != 10 || rows[0].ID != created.ID {
+	if rows := items(public, nil); len(rows) != 6 || rows[0].ID != created.ID {
 		t.Fatalf("published product missing or out of order: %#v", rows)
 	}
 	product["slug"] = "changed-slug"
 	call("PUT", url, product, owner, 409)
 	call("DELETE", url, nil, owner, 204)
 	call("DELETE", url, nil, owner, 404)
-	if len(items(public, nil)) != 9 {
+	if len(items(public, nil)) != 5 {
 		t.Fatal("deleted product is still public")
 	}
 }

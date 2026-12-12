@@ -119,7 +119,7 @@ func TestPostsCRUD(t *testing.T) {
 
 	draft := map[string]any{
 		"kind": "guide", "slug": "descale-coffee-machine", "status": "draft", "categoryId": cat.ID, "author": "Vardan",
-		"productSlugs": []string{"coffee-machine"}, "sources": []map[string]string{{"title": "Manual", "url": "https://example.com/manual"}},
+		"productSlugs": []string{"kofei-aparatneri-veranorogum"}, "sources": []map[string]string{{"title": "Manual", "url": "https://example.com/manual"}},
 		"translations": map[string]any{
 			"en": map[string]any{"title": "How to descale a coffee machine", "excerpt": "Step by step.", "body": "## Why\n\nScale blocks water.", "tags": []string{"Coffee"}},
 			"hy": map[string]any{"title": "Ինչպես մաքրել սուրճի մեքենան", "body": "## Ինչու"},

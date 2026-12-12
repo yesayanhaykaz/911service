@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -70,8 +71,12 @@ func TestApplication(t *testing.T) {
 	}
 	call("GET", "/health/ready", "", nil, 200)
 	site := call("GET", "/api/public/site/hy", "", nil, 200)
-	if !strings.Contains(site.Body.String(), "coffee-machine") {
-		t.Fatal("missing seeded services")
+	if !strings.Contains(site.Body.String(), `"requestForm"`) || strings.Contains(site.Body.String(), `"servicePages"`) {
+		t.Fatal("the redesigned website copy is missing")
+	}
+	if catalog := call("GET", "/api/public/catalog", "", nil, 200).Body.String(); !strings.Contains(catalog, "kofei-aparatneri-veranorogum") ||
+		!strings.Contains(catalog, "Pump replacement") || !strings.Contains(catalog, "Coffee Machine Repair") {
+		t.Fatal("missing seeded services, or the redesign lost their repair lists")
 	}
 	call("GET", "/api/admin/users", "", nil, 401)
 	call("POST", "/api/public/bookings", `{"name":"A","phone":"invalid","locale":"hy"}`, nil, 422)
@@ -87,6 +92,28 @@ func TestApplication(t *testing.T) {
 	if err := json.Unmarshal(booking.Body.Bytes(), &item); err != nil || item.ID < 1 {
 		t.Fatal("missing booking ID", err)
 	}
+	// The name is optional, and a request can carry the fault type and address.
+	call("POST", "/api/public/bookings", `{"phone":"+374 55 123 457","device":"Coffee machine","fault":"Not heating","address":"Arabkir","locale":"en"}`, nil, 201)
+	pixel, _ := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=")
+	upload := func(key string, data []byte, status int) {
+		t.Helper()
+		req := httptest.NewRequest("POST", origin+"/api/public/booking-photos?key="+key, bytes.NewReader(data))
+		req.RemoteAddr = "127.0.0.1:53421"
+		req.Header.Set("Origin", origin)
+		req.Header.Set("Content-Type", "image/png")
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+		if w.Code != status {
+			t.Fatalf("photo upload: want %d, got %d %s", status, w.Code, w.Body.String())
+		}
+	}
+	const bookingKey = "ca6df8cb-768d-45e4-bbe5-2c4dc53b1d2a"
+	upload(bookingKey, []byte("not an image"), 422)
+	upload("1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", pixel, 404)
+	for range 3 {
+		upload(bookingKey, pixel, 201)
+	}
+	upload(bookingKey, pixel, 422)
 
 	call("POST", "/api/auth/login", `{"email":"owner@example.com","password":"incorrect"}`, nil, 401)
 	owner := call("POST", "/api/auth/login", `{"email":"owner@example.com","password":"`+password+`"}`, nil, 200).Result().Cookies()[0]
@@ -126,7 +153,8 @@ func TestApplication(t *testing.T) {
 	if !strings.Contains(seo.Body.String(), "Managed SEO") {
 		t.Fatal("published SEO missing")
 	}
-	call("PUT", "/api/admin/content/en/hero", `{"title":"Broken content"}`, editor, 422)
+	call("PUT", "/api/admin/content/en/home", `{"title":"Broken content"}`, editor, 422)
+	call("PUT", "/api/admin/content/en/hero", `{"title":"Retired section"}`, editor, 404)
 	full := call("GET", "/api/public/site/en", "", nil, 200)
 	var siteData struct {
 		Content  map[string]json.RawMessage
@@ -136,14 +164,10 @@ func TestApplication(t *testing.T) {
 		t.Fatal(err)
 	}
 	var contact map[string]json.RawMessage
-	if err := json.Unmarshal(siteData.Content["contact"], &contact); err != nil {
+	if err := json.Unmarshal(siteData.Content["contactPage"], &contact); err != nil {
 		t.Fatal(err)
 	}
-	var devices []string
-	if err := json.Unmarshal(contact["devices"], &devices); err != nil {
-		t.Fatal(err)
-	}
-	contact["devices"], err = json.Marshal(append(devices, "Test device"))
+	contact["title"], err = json.Marshal("Test heading")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,8 +175,8 @@ func TestApplication(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	call("PUT", "/api/admin/content/en/contact", string(updated), editor, 200)
-	if !strings.Contains(call("GET", "/api/public/site/en", "", nil, 200).Body.String(), "Test device") {
+	call("PUT", "/api/admin/content/en/contactPage", string(updated), editor, 200)
+	if !strings.Contains(call("GET", "/api/public/site/en", "", nil, 200).Body.String(), "Test heading") {
 		t.Fatal("content edit not published")
 	}
 	*siteData.Settings.BookingEnabled = false

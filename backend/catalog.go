@@ -52,6 +52,9 @@ func validateProduct(in *productInput) error {
 	switch {
 	case len(in.Slug) > 100 || !productSlug.MatchString(in.Slug):
 		return errors.New("Use a slug of up to 100 lowercase letters, numbers and hyphens")
+	case reservedFirstSegments[in.Slug]:
+		// Service pages live at the top level of the site, beside the fixed pages.
+		return errors.New("This slug is used by another page of the website")
 	case in.SortOrder < 0 || in.SortOrder > 100000:
 		return errors.New("Sort order must be between 0 and 100000")
 	case !validText(in.Price, 100):

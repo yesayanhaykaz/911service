@@ -8,8 +8,8 @@ const statuses = {
 };
 type Status = keyof typeof statuses;
 type Booking = {
-  id: number; name: string; phone: string; device: string; problem: string; locale: string;
-  status: Status; notes: string; created_at: string; version: string;
+  id: number; name: string; phone: string; device: string; fault: string; address: string; problem: string; locale: string;
+  status: Status; notes: string; created_at: string; version: string; photos: number[];
 };
 const style: Record<Status, string> = {
   new: 'bg-blue-100 text-blue-900', confirmed: 'bg-violet-100 text-violet-900',
@@ -44,16 +44,16 @@ export function Bookings() {
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-700">
-            <tr>{['Request', 'Device', 'Status', 'Received'].map((label) =>
+            <tr>{['Request', 'Device and problem', 'Status', 'Received'].map((label) =>
               <th key={label} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{label}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {data.map((row) => <tr key={row.id} className={active?.id === row.id ? 'bg-blue-50' : 'hover:bg-slate-50'}>
               <td className="px-4 py-3"><button type="button" className="text-left font-semibold text-blue-800 hover:underline"
-                onClick={() => setSelected(row.id)}>#{row.id} · {row.name}</button>
-                <div className="mt-1 text-xs text-slate-600">{row.locale.toUpperCase()}</div>
+                onClick={() => setSelected(row.id)}>#{row.id} · {row.name || row.phone}</button>
+                <div className="mt-1 text-xs text-slate-600">{row.locale.toUpperCase()}{row.photos?.length ? ' · ' + row.photos.length + ' photo' + (row.photos.length > 1 ? 's' : '') : ''}</div>
               </td>
-              <td className="px-4 py-3">{row.device || '—'}</td>
+              <td className="px-4 py-3">{row.device || '—'}{row.fault && <div className="mt-1 text-xs text-slate-600">{row.fault}</div>}</td>
               <td className="whitespace-nowrap px-4 py-3"><span className={'rounded-full px-2.5 py-1 text-xs font-medium ' + style[row.status]}>{statuses[row.status]}</span></td>
               <td className="whitespace-nowrap px-4 py-3 text-slate-600">{displayDate(row.created_at)}</td>
             </tr>)}
@@ -80,15 +80,26 @@ function BookingDetail({ booking, onSave, onClose }: { booking: Booking; onSave:
   }}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h2 className="text-lg font-bold">#{booking.id} · {booking.name}</h2>
+        <h2 className="text-lg font-bold">#{booking.id}{booking.name && ' · ' + booking.name}</h2>
         <a className="text-sm font-medium text-blue-800 hover:underline" href={'tel:' + booking.phone.replace(/[^+0-9]/g, '')}>{booking.phone}</a>
       </div>
       <button type="button" className={secondary} onClick={onClose}>Close request</button>
     </div>
-    <div>
-      <p className="text-sm font-semibold">{booking.device}</p>
-      <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{booking.problem || 'No problem description provided.'}</p>
-    </div>
+    <dl className="grid gap-3 text-sm sm:grid-cols-3">
+      <div><dt className="text-slate-500">Device</dt><dd className="font-semibold">{booking.device}</dd></div>
+      <div><dt className="text-slate-500">Problem type</dt><dd className="font-semibold">{booking.fault || '—'}</dd></div>
+      <div><dt className="text-slate-500">Address</dt><dd className="font-semibold">{booking.address || '—'}</dd></div>
+    </dl>
+    <p className="whitespace-pre-wrap text-sm text-slate-600">{booking.problem || 'No problem description provided.'}</p>
+    {!!booking.photos?.length && <div className="flex flex-wrap gap-3">
+      {booking.photos.map((photo) => {
+        const src = '/api/admin/bookings/' + booking.id + '/photos/' + photo;
+        return <a key={photo} href={src} target="_blank" rel="noreferrer" className="block h-28 w-28 overflow-hidden rounded-xl border border-slate-200">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt={'Photo ' + photo + ' of request ' + booking.id} className="h-full w-full object-cover" />
+        </a>;
+      })}
+    </div>}
     <Label name="Status">
       <select name="status" defaultValue={booking.status} className={field}>
         {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}

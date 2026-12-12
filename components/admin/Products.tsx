@@ -93,7 +93,7 @@ function ProductForm({ product, onClose, onSave, onDelete }: {
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-lg font-semibold">{product ? 'Edit ' + product.translations.en.name : 'Add product'}</h2>
       <div className="flex gap-2">
-        {product?.published && <a className={secondary} href={'/services/' + product.slug} target="_blank" rel="noreferrer">View product <ArrowUpRight size={14} /></a>}
+        {product?.published && <a className={secondary} href={'/' + product.slug} target="_blank" rel="noreferrer">View product <ArrowUpRight size={14} /></a>}
         <button type="button" className={secondary} onClick={onClose}>Close</button>
       </div>
     </div>

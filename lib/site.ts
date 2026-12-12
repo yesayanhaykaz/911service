@@ -1,15 +1,14 @@
 import type { Lang, Locale } from '@/locales';
-import type { ServiceKey } from '@/components/ServiceMeta';
 
 export const languages = ['hy', 'ru', 'en'] as const;
 export const siteURL = process.env.PUBLIC_ORIGIN || 'https://911service.am';
 
 export const pages = {
   home: '/',
-  services: '/services',
-  pricing: '/pricing',
   about: '/about',
   contact: '/contact',
+  terms: '/terms',
+  privacy: '/privacy',
   guides: '/guides',
   blog: '/blog',
   news: '/news',
@@ -28,7 +27,7 @@ export type ProductTranslation = {
 export type Product = {
   id: number;
   slug: string;
-  legacyKey?: ServiceKey | null;
+  legacyKey?: string | null;
   image: string;
   price: string;
   sortOrder: number;
@@ -37,8 +36,9 @@ export type Product = {
   updatedAt: string;
 };
 
+/** Service pages live at the top level of the site, such as /kofei-aparatneri-veranorogum. */
 export function servicePath(slug: string) {
-  return '/services/' + slug;
+  return '/' + slug;
 }
 
 export function catalogPages(products: Product[]) {
@@ -67,7 +67,7 @@ export type Settings = {
   siteIndexable: boolean;
   bookingEnabled: boolean;
   analyticsID: string;
-  serviceImages: Record<ServiceKey, string>;
+  serviceImages: Record<string, string>;
 };
 
 export type SiteData = { content: Locale; settings: Settings; updatedAt: string };

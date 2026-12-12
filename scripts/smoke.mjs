@@ -24,9 +24,9 @@ async function request(path, { method = 'GET', data, cookie, expect = 200 } = {}
 const text = async (path, options) => (await request(path, options)).text();
 const json = async (path, options) => (await request(path, options)).json();
 
-const paths = ['', '/services', '/pricing', '/about', '/contact', ...[
-  'coffee-machine', 'robot-vacuum', 'vacuum', 'microwave', 'hair-dryer', 'iron', 'iron-air', 'car-charger', 'home-electrical',
-].map((slug) => '/services/' + slug)];
+const services = ['kofei-aparatneri-veranorogum', 'elektriki-carayutyun', 'robot-poshekulneri-veranorogum',
+  'elektromeqenaneri-licqavorichner', 'tesaxcikneri-texadrum'].map((slug) => '/' + slug);
+const paths = ['', '/about', '/contact', '/terms', '/privacy', ...services];
 
 for (const language of ['hy', 'ru', 'en']) {
   const base = language === 'hy' ? '' : '/' + language;
@@ -49,15 +49,27 @@ assert.match(await text('/vardan-contact.vcf'), /TEL;TYPE=CELL:/);
 assert.match(await text('/admin'), /<meta name="robots" content="noindex, nofollow"/);
 await request('/api/admin/products', { expect: 401 });
 const catalog = await json('/api/public/catalog');
-for (const path of paths.filter((path) => path.startsWith('/services/'))) {
-  assert(catalog.some(({ slug, published }) => published && path === '/services/' + slug), 'Seeded product missing: ' + path);
+for (const path of services) {
+  assert(catalog.some(({ slug, published }) => published && path === '/' + slug), 'Seeded product missing: ' + path);
 }
+// Earlier service addresses redirect permanently to the new pages.
+assert.equal(new URL((await request('/services/coffee-machine', { expect: 301 })).headers.get('location'), origin).pathname, '/kofei-aparatneri-veranorogum');
+assert.equal(new URL((await request('/en/services/microwave', { expect: 301 })).headers.get('location'), origin).pathname, '/en');
+assert.equal(new URL((await request('/ru/pricing', { expect: 301 })).headers.get('location'), origin).pathname, '/ru');
 
 await request('/api/admin/bookings', { expect: 401 });
+const smokeKey = crypto.randomUUID();
 const created = await json('/api/public/bookings', {
   method: 'POST', expect: 201,
-  data: { name: 'Smoke Test', phone: '+37455123456', device: 'Coffee machine', problem: 'No water', locale: 'en' },
+  data: { name: 'Smoke Test', phone: '+37455123456', device: 'Coffee machine', fault: 'No water', address: 'Arabkir', problem: 'No water', locale: 'en', requestKey: smokeKey },
 });
+// A request's photos are uploaded with the key the browser generated for it.
+const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+const upload = (key) => fetch(origin + '/api/public/booking-photos?key=' + key, {
+  method: 'POST', headers: { Origin: origin, 'Content-Type': 'image/png' }, body: pixel, signal: AbortSignal.timeout(20000),
+});
+assert.equal((await upload(smokeKey)).status, 201);
+assert.equal((await upload(crypto.randomUUID())).status, 404);
 const login = await request('/api/auth/login', { method: 'POST', data: { email, password } });
 const setCookie = login.headers.get('set-cookie');
 const cookie = setCookie?.split(';')[0];
@@ -69,7 +81,7 @@ if (origin.startsWith('https://')) {
 }
 try {
   const slug = 'smoke-product-' + Date.now();
-  const route = '/en/services/' + slug;
+  const route = '/en/' + slug;
   const copy = {
     name: 'Smoke catalog repair', description: 'Catalog-managed description', heroTagline: 'Appliance service',
     waMsg: 'Please check my appliance', problems: [{ title: 'Power issue', desc: 'Will not start' }],
@@ -89,12 +101,11 @@ try {
     const detail = await text(route);
     assert(detail.includes('Smoke catalog repair') && detail.includes('7,000 AMD') && detail.includes('Catalog-managed description'));
     assert(detail.includes(origin + route) && detail.includes('"@type":"Service"'));
-    assert((await text('/ru/services/' + slug)).includes('Пробный ремонт'));
-    assert((await text('/en/services')).includes(route));
+    assert((await text('/ru/' + slug)).includes('Пробный ремонт'));
     assert((await text('/en')).includes(route));
     assert((await text('/en/contact')).includes('Smoke catalog repair'));
     assert((await text('/sitemaps/en.xml')).includes(origin + route));
-    const redirectedPath = '/ru/services/' + slug;
+    const redirectedPath = '/ru/' + slug;
     const redirect = await json('/api/admin/seo/redirects', { method: 'POST', cookie, expect: 201, data: {
       fromPath: redirectedPath, toPath: route, statusCode: 301, enabled: true,
     } });
@@ -118,12 +129,12 @@ try {
     await request(productAPI, { method: 'DELETE', cookie, expect: 204 });
   }
   await request(route, { expect: 404 });
-  assert(!(await text('/en/services')).includes(route));
+  assert(!(await text('/en')).includes(route));
 
   const postSlug = 'smoke-guide-' + Date.now();
   const postData = {
     kind: 'guide', slug: postSlug, status: 'draft', publishedAt: null, categoryId: null, author: 'Smoke Author', coverImage: '/logo.jpg',
-    featured: false, noindex: false, sources: [{ title: 'Manual', url: 'https://example.com/manual' }], relatedIds: [], productSlugs: ['coffee-machine'],
+    featured: false, noindex: false, sources: [{ title: 'Manual', url: 'https://example.com/manual' }], relatedIds: [], productSlugs: ['kofei-aparatneri-veranorogum'],
     translations: { en: { title: 'Smoke descaling guide', excerpt: 'Smoke summary', body: '## First step\n\nUnplug the machine.\n\n## Second step\n\nRinse.\n\n### Detail\n\n<script>alert(1)</script>', seoTitle: '', seoDescription: '', coverAlt: 'Coffee machine', tags: ['Smoke'] } },
   };
   const post = await json('/api/admin/posts', { method: 'POST', cookie, data: postData, expect: 201 });
@@ -136,7 +147,7 @@ try {
     assert(article.includes('rel="canonical" href="' + origin + postRoute + '"') && !article.includes('<script>alert(1)</script>'));
     assert(!/hreflang="ru"/.test(article));
     assert((await text('/en/guides')).includes(postRoute));
-    assert((await text('/en/services/coffee-machine')).includes(postRoute));
+    assert((await text('/en/kofei-aparatneri-veranorogum')).includes(postRoute));
     assert((await text('/sitemaps/en.xml')).includes(origin + postRoute));
     assert(!(await text('/sitemaps/ru.xml')).includes(postSlug));
     assert.match(await text('/ru/guides/' + postSlug), /<meta name="robots" content="noindex, follow"/);
@@ -151,6 +162,10 @@ try {
   const bookings = await json('/api/admin/bookings?status=new', { cookie });
   const saved = bookings.find((booking) => booking.id === created.id);
   assert.equal(saved?.problem, 'No water');
+  assert.equal(saved?.address, 'Arabkir');
+  assert.equal(saved?.photos.length, 1);
+  const photo = await request('/api/admin/bookings/' + created.id + '/photos/' + saved.photos[0], { cookie });
+  assert.equal(photo.headers.get('content-type'), 'image/png');
   await request('/api/admin/bookings/' + created.id, {
     method: 'PATCH', cookie, data: { status: 'confirmed', notes: 'Called', version: saved.version },
   });

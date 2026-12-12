@@ -18,11 +18,12 @@ module.exports = {
     const api = process.env.INTERNAL_API_URL || 'http://127.0.0.1:8080';
     return { beforeFiles: [
       { source: '/', destination: '/hy' },
-      { source: '/services/:path*', destination: '/hy/services/:path*' },
-      { source: '/:page(pricing|about|contact|guides|blog|news)', destination: '/hy/:page' },
+      { source: '/:page(about|contact|terms|privacy|guides|blog|news)', destination: '/hy/:page' },
       { source: '/:section(guides|blog|news)/:path*', destination: '/hy/:section/:path*' },
       { source: '/api/:path*', destination: api + '/api/:path*' },
       { source: '/vardan-contact.vcf', destination: api + '/api/public/vcard' },
+      // Armenian service pages, such as /kofei-aparatneri-veranorogum. Language prefixes are left alone.
+      { source: '/:slug((?!hy$|ru$|en$|api$|admin$)[a-z0-9]+(?:-[a-z0-9]+)*)', destination: '/hy/:slug' },
     ] };
   },
   async headers() {

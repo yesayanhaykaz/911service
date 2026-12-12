@@ -1,11 +1,10 @@
 import { notFound } from 'next/navigation';
 import SEOTextBody from '@/components/SEOTextBody';
 import Home from '@/components/public-pages/home';
-import Services from '@/components/public-pages/services';
-import Pricing from '@/components/public-pages/pricing';
 import About from '@/components/public-pages/about';
 import Contact from '@/components/public-pages/contact';
-import ServicePageTemplate from '@/components/ServicePageTemplate';
+import { Privacy, Terms } from '@/components/public-pages/legal';
+import ServicePage from '@/components/public-pages/service';
 import JsonLd from '@/components/JsonLd';
 import { HeadingProvider } from '@/components/PageHeading';
 import PostListing, { listedPosts, listingState } from '@/components/posts/PostListing';
@@ -17,7 +16,7 @@ import { kindOfSegment, listingPages, postLabels, postLocales, postText, postURL
 import { isLanguage, pages } from '@/lib/site';
 import { emptySEOSettings, loadSEOSettings } from '@/lib/seo-settings';
 
-const views = { home: Home, services: Services, pricing: Pricing, about: About, contact: Contact };
+const views = { home: Home, about: About, contact: Contact, terms: Terms, privacy: Privacy };
 type Props = { params: Promise<{ locale: string; segments?: string[] }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const isListing = (page: string): page is ListingPage => listingPages.some((listing) => listing === page);
@@ -27,8 +26,7 @@ async function pageData({ params, searchParams }: Props) {
   const { locale, segments = [] } = await params;
   if (!isLanguage(locale)) notFound();
   const [products, posts] = await Promise.all([loadCatalog(), loadPostsSafe()]);
-  const product = segments.length === 2 && segments[0] === 'services' ?
-    products.find(({ slug }) => slug === segments[1]) : undefined;
+  const product = segments.length === 1 ? products.find(({ slug }) => slug === segments[0]) : undefined;
   const kind = segments.length === 2 ? kindOfSegment(segments[0]) : undefined;
   const post = kind && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(segments[1]) ? await loadPost(kind, segments[1]) : undefined;
   if (kind && !post) notFound();
@@ -89,19 +87,19 @@ export default async function PublicPage(props: Props) {
   return <>
     <HeadingProvider heading={seo?.h1}>
       {listing ? <PostListing page={listing} locale={locale} posts={posts} query={listingQuery} /> :
-        product ? <ServicePageTemplate product={product} /> : <View />}
+        product ? <ServicePage product={product} faqs={seo?.faqs || []} /> : <View />}
     </HeadingProvider>
     {page === 'home' && <PostStrip posts={localPosts} locale={locale} title={labels.latest} lead={labels.latestLead} />}
     {servicePosts.length > 0 && <PostStrip posts={servicePosts} locale={locale} title={labels.articlesForService} />}
-    {seo && (seo.intro || body || !!seo.faqs?.length) && (
-      <section className="mx-auto max-w-4xl space-y-5 px-6 py-12 text-gray-700">
-        {seo.intro && <p className="text-lg font-medium">{seo.intro}</p>}
+    {seo && (seo.intro || body || (!product && !!seo.faqs?.length)) && (
+      <section className="mx-auto max-w-3xl space-y-5 px-5 py-16 text-[17px] leading-8 text-neutral-600">
+        {seo.intro && <p className="text-lg font-medium text-neutral-900">{seo.intro}</p>}
         {body && (seo.bodyMarkdown == null ? <p className="whitespace-pre-line">{body}</p> :
           <SEOTextBody markdown={body} />
         )}
-        {seo.faqs?.map(({ question, answer }, index) => (
-          <details key={index} className="rounded-xl border border-gray-200 p-4">
-            <summary className="cursor-pointer font-semibold text-gray-900">{question}</summary>
+        {!product && seo.faqs?.map(({ question, answer }, index) => (
+          <details key={index} className="group rounded-2xl border border-neutral-200 p-5">
+            <summary className="cursor-pointer font-semibold text-neutral-900">{question}</summary>
             <p className="mt-3 whitespace-pre-line">{answer}</p>
           </details>
         ))}

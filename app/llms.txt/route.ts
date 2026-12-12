@@ -1,6 +1,6 @@
 import { loadCatalog, loadPostsSafe, loadSite } from '@/lib/public-api';
 import { kindOfSegment, listingPages, postLabels, postURL } from '@/lib/posts';
-import { pageURL } from '@/lib/seo';
+import { pageCopy, pageURL } from '@/lib/seo';
 import { unavailableOnError } from '@/lib/sitemap';
 
 export const dynamic = 'force-dynamic';
@@ -20,9 +20,9 @@ async function build() {
   const out = [
     '# ' + settings.businessName,
     '',
-    '> ' + line(en.hero.subtitle),
+    '> ' + line(en.home.hero.subtitle),
     '',
-    line(`${settings.businessName} repairs household appliances in ${settings.city}, Armenia. Phone: ${settings.phoneLabel || settings.phone}.` +
+    line(`${settings.businessName} repairs household appliances and provides electrician, EV charger and security camera services in ${settings.city}, Armenia. Phone: ${settings.phoneLabel || settings.phone}.` +
       ' The site is in Armenian (default, no prefix), Russian (/ru) and English (/en).'),
     '',
     '## Services',
@@ -31,8 +31,8 @@ async function build() {
       ` (Armenian: ${pageURL('services.' + slug, 'hy')}, Russian: ${pageURL('services.' + slug, 'ru')})`),
     '',
     '## Main pages',
-    ...(['home', 'services', 'pricing', 'about', 'contact'] as const).map((page) =>
-      `- [${line(en.nav[page])}](${pageURL(page, 'en')}) · Armenian: ${pageURL(page, 'hy')} · Russian: ${pageURL(page, 'ru')}`),
+    ...(['home', 'about', 'contact', 'terms', 'privacy'] as const).map((page) =>
+      `- [${line(pageCopy(page, en).name)}](${pageURL(page, 'en')}) · Armenian: ${pageURL(page, 'hy')} · Russian: ${pageURL(page, 'ru')}`),
   ];
   for (const listing of listingPages) {
     const items = posts.filter((post) => post.kind === kindOfSegment(listing) && !post.noindex);

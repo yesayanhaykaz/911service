@@ -202,7 +202,8 @@ func parseOtherMeta(text string) ([]metaTag, *fieldError) {
 // reservedFirstSegments are application routes that verification files must never shadow.
 var reservedFirstSegments = map[string]bool{
 	"admin": true, "api": true, "_next": true, "sitemaps": true, "hy": true, "ru": true, "en": true,
-	"services": true, "pricing": true, "about": true, "contact": true,
+	"services": true, "pricing": true, "about": true, "contact": true, "terms": true, "privacy": true,
+	"guides": true, "blog": true, "news": true,
 	"robots.txt": true, "sitemap.xml": true, "logo.jpg": true, "icon.jpg": true, "favicon.ico": true,
 	"vardan-contact.vcf": true, "indexnow.txt": true,
 }

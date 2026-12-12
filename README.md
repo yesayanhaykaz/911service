@@ -40,11 +40,11 @@ Store encrypted PostgreSQL backups outside the deployment host and test restorin
 | Role | Access |
 | --- | --- |
 | Administrator | All sections, including product catalog, staff accounts, activity log, and search & tracking settings |
-| Content editor | Localized site copy, pricing, device options, settings, SEO, and guides, blog and news |
+| Content editor | Localized site copy, settings, SEO, and guides, blog and news |
 | SEO Specialist | Page metadata, page texts and FAQs, guides, blog and news, image library, redirects, and search & tracking settings |
 | Booking operator | Filter requests, update status from intake to completion or cancellation, and record internal notes |
 
-Manage existing and new repair products at `/admin/products`. Products have Armenian, Russian and English content, an image, display price, sort order, and a draft or published state. Published products appear on the website and in eligible sitemaps. The repair request form includes published products. Choose the SEO Specialist role in Staff accounts to grant SEO access only.
+Manage existing and new repair products at `/admin/products`. Products have Armenian, Russian and English content, an image, display price, sort order, and a draft or published state. Published products are the main services: each has its own page at the top level of the site, such as `/kofei-aparatneri-veranorogum` (`/ru/…` and `/en/…` in the other languages), and appears in the navigation, the footer, eligible sitemaps and the request form. A slug cannot reuse a fixed page's address, such as `about` or `blog`. Other appliances are listed on the home page from the `home` content section. Choose the SEO Specialist role in Staff accounts to grant SEO access only.
 
 Open `/admin/cms/seo` for metadata, social previews, structured data, the image library, redirects, and indexing. Use `/admin/cms/page-texts` for headings, introductions, Markdown content, and on-page FAQs. Saving one section preserves the other section’s changes.
 
@@ -52,7 +52,7 @@ Open `/admin/cms/posts` (administrators, content editors and SEO specialists) to
 
 Open `/admin/seo/settings` (administrators and SEO specialists) for search-engine verification tags and files, analytics and ad pixels, the Meta Conversions API, brand and social data, robots.txt, sitemap additions, and IndexNow. The settings are one database document cached for about 15 seconds. Saved values override the matching environment variables listed in `.env.example`. Tags load only after cookie consent, Google Consent Mode v2 defaults to denied, and each configured tag's hosts are added to the Content-Security-Policy.
 
-Bookings appear in the repair request queue. Staff can change their own passwords in **My account**. Password changes, resets, and account access changes revoke established sessions. 
+Bookings appear in the repair request queue with the device, problem type, address, description and up to three photos. The browser shrinks each photo to 240 KB or less and uploads it with the request's key within an hour of sending the request. After sending, the visitor can continue the conversation in WhatsApp with the request prefilled. Staff can change their own passwords in **My account**. Password changes, resets, and account access changes revoke established sessions. 
 
 Armenian keeps the existing unprefixed URLs. Russian and English use `/ru` and `/en`. SEO overrides are published by page and language. The sitemap index at `/sitemap.xml` links to three localized sitemaps. The sitemaps omit pages flagged noindex or canonicalized to a different URL.
 

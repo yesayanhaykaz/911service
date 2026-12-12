@@ -1,118 +1,67 @@
 'use client';
 
-import Link from '@/components/LocalizedLink';
 import Image from 'next/image';
-import { Phone, MessageCircle, MapPin, Clock } from 'lucide-react';
+import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react';
+import LocalizedLink from './LocalizedLink';
 import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
-import { usePhoneProps } from '@/hooks/useIsMobile';
-import { servicePath } from '@/lib/site';
-import { postLabels } from '@/lib/posts';
 import { CookieSettingsButton } from '@/components/Tracking';
+import { servicePath } from '@/lib/site';
 
 export default function Footer() {
-  const { t, lang, settings, products, postSections } = useLang();
+  const { t, lang, settings, products } = useLang();
   const wa = useWhatsApp();
-  const phoneProps = usePhoneProps();
-
-  const navLinks = [
-    { href: '/', label: t.nav.home },
-    { href: '/services', label: t.nav.services },
-    { href: '/pricing', label: t.nav.pricing },
-    ...postSections.map((page) => ({ href: '/' + page, label: postLabels[lang].listingTitles[page] })),
-    { href: '/about', label: t.nav.about },
-    { href: '/contact', label: t.nav.contact },
+  const f = t.ui.footer;
+  const company = [
+    { href: '/about', label: t.ui.nav.about },
+    { href: '/blog', label: t.ui.nav.blog },
+    { href: '/contact', label: t.ui.nav.contact },
+    { href: '/terms', label: f.terms },
+    { href: '/privacy', label: f.privacy },
   ];
-
-  const serviceLinks = products.map(({ slug, translations }) => ({
-    href: servicePath(slug),
-    label: translations[lang].name,
-  }));
-
   return (
-    <footer className="bg-[#080808] border-t border-white/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          {/* Brand */}
-          <div className="lg:col-span-1">
-            <Link href="/" className="flex items-center gap-3 mb-4">
-              <div className="relative w-10 h-10 shrink-0">
-                <Image src="/logo.jpg" alt={settings.businessName} fill className="object-contain rounded-lg" />
-              </div>
-              <div>
-                <span className="text-white font-bold text-base">{settings.businessName}</span>
-                <span className="block text-blue-400 text-[10px] font-medium leading-none -mt-0.5">{settings.city}</span>
-              </div>
-            </Link>
-            <p className="text-white/40 text-sm leading-relaxed mb-6">{t.footer.desc}</p>
-            <div className="flex gap-3">
-              <a {...phoneProps} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-blue-600 flex items-center justify-center transition-colors duration-200">
-                <Phone className="w-4 h-4 text-white/60" />
-              </a>
-              <a href={wa()} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl bg-white/5 hover:bg-green-600 flex items-center justify-center transition-colors duration-200">
-                <MessageCircle className="w-4 h-4 text-white/60" />
-              </a>
-            </div>
-          </div>
-
-          {/* Nav */}
+    <footer className="bg-[#0b1626] pb-28 pt-16 text-neutral-400 lg:pb-12">
+      <div className="shell">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr_0.8fr_1fr]">
           <div>
-            <h4 className="text-white font-semibold mb-5 text-sm">{t.footer.nav_title}</h4>
-            <ul className="space-y-3">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-white/40 hover:text-white text-sm transition-colors duration-200">
-                    {link.label}
-                  </Link>
+            <LocalizedLink href="/" className="inline-flex items-center gap-3">
+              <Image src="/logo.jpg" alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
+              <span className="text-lg font-bold text-white">911 Service</span>
+            </LocalizedLink>
+            <p className="mt-5 max-w-xs text-[15px] leading-7">{f.tagline}</p>
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold text-white">{f.servicesTitle}</h2>
+            <ul className="mt-4 space-y-3 text-[15px]">
+              {products.map((product) => (
+                <li key={product.slug}>
+                  <LocalizedLink href={servicePath(product.slug)} className="transition-colors hover:text-white">{product.translations[lang].name}</LocalizedLink>
                 </li>
               ))}
             </ul>
           </div>
-
-          {/* Services */}
           <div>
-            <h4 className="text-white font-semibold mb-5 text-sm">{t.footer.services_title}</h4>
-            <ul className="space-y-3">
-              {serviceLinks.map((s) => (
-                <li key={s.href}>
-                  <Link href={s.href} className="text-white/40 hover:text-white text-sm transition-colors duration-200">
-                    {s.label}
-                  </Link>
-                </li>
+            <h2 className="text-sm font-semibold text-white">{f.companyTitle}</h2>
+            <ul className="mt-4 space-y-3 text-[15px]">
+              {company.map(({ href, label }) => (
+                <li key={href}><LocalizedLink href={href} className="transition-colors hover:text-white">{label}</LocalizedLink></li>
               ))}
             </ul>
           </div>
-
-          {/* Contact */}
           <div>
-            <h4 className="text-white font-semibold mb-5 text-sm">{t.footer.contact_title}</h4>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-blue-400 mt-0.5 shrink-0" />
-                <a {...phoneProps} className="text-white/70 hover:text-white text-sm transition-colors">{settings.phoneLabel}</a>
-              </li>
-              <li className="flex items-start gap-3">
-                <MessageCircle className="w-4 h-4 text-green-400 mt-0.5 shrink-0" />
-                <a href={wa()} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white text-sm transition-colors">WhatsApp</a>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-orange-400 mt-0.5 shrink-0" />
-                <span className="text-white/50 text-sm">{t.footer.location}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Clock className="w-4 h-4 text-purple-400 mt-0.5 shrink-0" />
-                <div className="text-white/50 text-sm">
-                  <p>{t.footer.hours_weekday}: {t.footer.hours_range1}</p>
-                  <p>{t.footer.hours_weekend}: {t.footer.hours_range2}</p>
-                </div>
-              </li>
+            <h2 className="text-sm font-semibold text-white">{f.contactTitle}</h2>
+            <ul className="mt-4 space-y-3 text-[15px]">
+              <li><a href={'tel:' + settings.phone} className="inline-flex items-center gap-2.5 font-semibold text-white hover:text-blue-300">
+                <Phone className="h-4 w-4" aria-hidden />{settings.phoneLabel}</a></li>
+              <li><a href={wa()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 hover:text-white">
+                <MessageCircle className="h-4 w-4" aria-hidden />WhatsApp</a></li>
+              <li className="flex items-start gap-2.5"><Clock className="mt-1 h-4 w-4 shrink-0" aria-hidden />{f.hours}</li>
+              <li className="flex items-center gap-2.5"><MapPin className="h-4 w-4 shrink-0" aria-hidden />{f.location}</li>
             </ul>
           </div>
         </div>
-
-        <div className="mt-16 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-white/25 text-sm">{t.footer.copyright}</p>
-          <CookieSettingsButton className="text-white/40 text-sm hover:text-white/70 transition-colors" />
-          <p className="text-white/20 text-xs">{t.footer.seo}</p>
+        <div className="mt-14 flex flex-col gap-2 border-t border-white/10 pt-6 text-sm sm:flex-row sm:justify-between">
+          <p>© {new Date().getFullYear()} {settings.businessName}. {f.rights}</p>
+          <CookieSettingsButton className="text-left transition-colors hover:text-white" />
         </div>
       </div>
     </footer>

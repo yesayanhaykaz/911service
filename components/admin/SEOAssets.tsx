@@ -137,7 +137,7 @@ function RedirectForm({ selected, onSave, onClose, onDelete }: {
     <h2 className="text-lg font-semibold">{selected ? 'Edit redirect' : 'Add redirect'}</h2>
     <div className="grid gap-4 sm:grid-cols-2">
       <Label name="Old path"><input name="fromPath" required className={field} placeholder="/old-service" defaultValue={selected?.fromPath} /></Label>
-      <Label name="Destination path"><input name="toPath" required className={field} placeholder="/services/coffee-machine" defaultValue={selected?.toPath} /></Label>
+      <Label name="Destination path"><input name="toPath" required className={field} placeholder="/kofei-aparatneri-veranorogum" defaultValue={selected?.toPath} /></Label>
     </div>
     <Label name="Redirect type"><select name="statusCode" className={field} defaultValue={selected?.statusCode || 301}>
       <option value={301}>301 Permanent</option><option value={302}>302 Temporary</option>

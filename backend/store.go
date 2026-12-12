@@ -51,12 +51,34 @@ func migrate(ctx context.Context, db *pgxpool.Pool) error {
 				return err
 			}
 		}
-		return nil
+		return addContentSections(ctx, tx)
 	})
 }
 
-func seed(ctx context.Context, tx pgx.Tx) error {
+// addContentSections adds website copy sections that are new in locales.json.
+// Sections staff have already published are kept as they are.
+func addContentSections(ctx context.Context, tx pgx.Tx) error {
 	data, err := files.ReadFile("migrations/locales.json")
+	if err != nil {
+		return err
+	}
+	var all map[string]map[string]json.RawMessage
+	if err := json.Unmarshal(data, &all); err != nil {
+		return err
+	}
+	for locale, sections := range all {
+		for section, data := range sections {
+			if _, err := tx.Exec(ctx, "INSERT INTO content(locale,section,data) VALUES ($1,$2,$3) ON CONFLICT (locale,section) DO NOTHING", locale, section, data); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// seed loads the original 2024 website copy, which later migrations build on.
+func seed(ctx context.Context, tx pgx.Tx) error {
+	data, err := files.ReadFile("migrations/legacy-locales.json")
 	if err != nil {
 		return err
 	}
