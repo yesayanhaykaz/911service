@@ -78,6 +78,13 @@ func TestApplication(t *testing.T) {
 		!strings.Contains(catalog, "Pump replacement") || !strings.Contains(catalog, "Coffee Machine Repair") {
 		t.Fatal("missing seeded services, or the redesign lost their repair lists")
 	}
+	if catalog := call("GET", "/api/public/catalog", "", nil, 200).Body.String(); !strings.Contains(catalog, "Սրճեփ մեքենաների վերանորոգում") ||
+		strings.Contains(catalog, "ապարատ") || !strings.Contains(catalog, "Roborock") || !strings.Contains(catalog, "Power upgrade from 7 kW to 22 kW") {
+		t.Fatal("the service texts were not updated")
+	}
+	if hy := call("GET", "/api/public/site/hy", "", nil, 200).Body.String(); !strings.Contains(hy, "Սրճեփ մեքենաներ") || strings.Contains(hy, "ապարատ") {
+		t.Fatal("the Armenian site texts were not updated")
+	}
 	call("GET", "/api/admin/users", "", nil, 401)
 	call("POST", "/api/public/bookings", `{"name":"A","phone":"invalid","locale":"hy"}`, nil, 422)
 	call("POST", "/api/public/bookings", `{"name":"Ani","phone":"+374 55 123 456","locale":"hy"}`, nil, 422)

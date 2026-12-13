@@ -10,7 +10,7 @@ export const defaults: Record<string, Metadata> = {
   'services.kofei-aparatneri-veranorogum': {
     title: 'Coffee Machine Repair in Yerevan — DeLonghi, Jura, Saeco | 911 Service',
     description: 'Coffee machine repair in Yerevan for DeLonghi, Jura, Saeco, Philips, Nespresso and more. Pickup from home, genuine parts, up to 6-month warranty.',
-    keywords: ['coffee machine repair Yerevan', 'DeLonghi repair', 'Jura repair', 'Saeco repair', 'Nespresso repair', 'ремонт кофемашин Ереван', 'կոֆեի ապարատների վերանորոգում'],
+    keywords: ['coffee machine repair Yerevan', 'DeLonghi repair', 'Jura repair', 'Saeco repair', 'Nespresso repair', 'ремонт кофемашин Ереван', 'սրճեփ մեքենաների վերանորոգում', 'կոֆեի ապարատների վերանորոգում'],
   },
   'services.elektriki-carayutyun': {
     title: 'Electrician at Home in Yerevan — Sockets, Breakers, Wiring | 911 Service',

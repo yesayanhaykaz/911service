@@ -57,7 +57,7 @@ export const en = {
     hero: {
       eyebrow: 'Yerevan · open every day',
       title: 'Repairs and technical services at your home',
-      subtitle: 'Coffee machines, robot vacuums, electricians, EV chargers and security cameras. Describe the problem and we will call you back shortly.',
+      subtitle: 'Coffee machines, robot vacuums, electrical work, EV chargers and security cameras. Describe the problem and we will call you back shortly.',
       primary: 'Request a repair',
       secondary: 'Message on WhatsApp',
       stats: [
@@ -152,7 +152,7 @@ export const en = {
     hoursLabel: 'Opening hours',
     hoursValue: 'Mon–Sat 9:00–21:00, Sun 10:00–18:00',
     areaLabel: 'Service area',
-    areaValue: 'Yerevan and nearby communities',
+    areaValue: 'Yerevan and surrounding areas',
   },
 
   requestForm: {
@@ -201,7 +201,7 @@ export const en = {
       title: 'Terms of use',
       lead: 'These terms cover the use of the 911service.am website and ordering services from 911 Service.',
       sections: [
-        { heading: 'Services', body: 'We diagnose and repair home appliances, carry out electrical work, and install EV chargers and security camera systems in Yerevan and nearby communities.' },
+        { heading: 'Services', body: 'We diagnose and repair home appliances, carry out electrical work, and install EV chargers and security camera systems in Yerevan and the surrounding areas.' },
         { heading: 'Requests', body: 'A request sent through the website form or WhatsApp is not a contract. A technician contacts you to confirm the problem, and work starts only after the timing and price are agreed.' },
         { heading: 'Prices and payment', body: 'Prices on the website are estimates. The final price is set after diagnosis and agreed with you before the repair. Payment is due when the work is complete unless agreed otherwise.' },
         { heading: 'Warranty', body: 'Completed work and installed parts carry a warranty of up to 6 months depending on the device and part. The warranty does not cover misuse, mechanical damage, moisture or work by third parties.' },
