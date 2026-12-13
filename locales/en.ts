@@ -21,14 +21,35 @@ export const en = {
     },
     footer: {
       tagline: 'Home appliance repair, electrician services and security camera systems in Yerevan.',
-      servicesTitle: 'Services',
-      companyTitle: 'Company',
-      contactTitle: 'Contact',
       hours: 'Mon–Sat 9:00–21:00, Sun 10:00–18:00',
       location: 'Yerevan, Armenia',
       rights: 'All rights reserved.',
-      terms: 'Terms of use',
-      privacy: 'Privacy policy',
+    },
+  },
+
+  // Header and footer menus, edited in Admin → SEO → Navigation. A menu link to "services" opens the services list.
+  navigation: {
+    home: 'Home',
+    menu: [
+      { label: 'Services', href: 'services' },
+      { label: 'About', href: '/about' },
+      { label: 'Blog', href: '/blog' },
+      { label: 'Contact', href: '/contact' },
+    ],
+    request: { label: 'Request a repair', href: '/contact#request' },
+    // Menu names for services, by slug; a service not listed here shows its page name.
+    serviceLabels: [{ slug: '', label: '' }].slice(0, 0),
+    footer: {
+      servicesTitle: 'Services',
+      companyTitle: 'Company',
+      contactTitle: 'Contact',
+      links: [
+        { label: 'About', href: '/about' },
+        { label: 'Blog', href: '/blog' },
+        { label: 'Contact', href: '/contact' },
+        { label: 'Terms of use', href: '/terms' },
+        { label: 'Privacy policy', href: '/privacy' },
+      ],
     },
   },
 

@@ -21,7 +21,7 @@ export default function ServicePage({ product, faqs }: { product: Product; faqs:
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[480px] bg-[radial-gradient(55%_60%_at_80%_0%,rgba(37,99,235,0.10),transparent_70%)]" />
         <div className="shell">
           <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm text-neutral-500">
-            <LocalizedLink href="/" className="hover:text-neutral-900">{t.ui.nav.home}</LocalizedLink>
+            <LocalizedLink href="/" className="hover:text-neutral-900">{t.navigation.home}</LocalizedLink>
             <span aria-hidden>/</span>
             <span className="truncate text-neutral-900">{text.name}</span>
           </nav>

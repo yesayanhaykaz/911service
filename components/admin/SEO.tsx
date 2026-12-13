@@ -10,6 +10,7 @@ import SEOTextBody from '@/components/SEOTextBody';
 import { hasSchemaType } from '@/lib/structured-data';
 import { LanguageSelect } from './Publishing';
 import { AssetSelect, MediaLibrary, Redirects } from './SEOAssets';
+import { NavigationEditor } from './Navigation';
 import { api, field, humanize, Label, Loading, Notice, panel, primary, secondary, useAction, useData } from './shared';
 
 const seoRoot = '/admin/cms/seo';
@@ -17,6 +18,7 @@ const tabs = [
   { path: seoRoot, title: 'Pages' },
   { path: seoRoot + '/media', title: 'Image library' },
   { path: seoRoot + '/redirects', title: 'Redirects' },
+  { path: seoRoot + '/navigation', title: 'Navigation' },
 ];
 
 export function SEOWorkspace({ canManageSettings }: { canManageSettings: boolean }) {
@@ -30,6 +32,7 @@ export function SEOWorkspace({ canManageSettings }: { canManageSettings: boolean
     </nav>
     {pathname === seoRoot + '/media' ? <MediaLibrary /> :
       pathname === seoRoot + '/redirects' ? <Redirects /> :
+        pathname === seoRoot + '/navigation' ? <NavigationEditor /> :
         <SEOPageEditor mode="metadata" />}
   </div>;
 }
@@ -47,7 +50,8 @@ export function SEOPageEditor({ mode }: { mode: 'metadata' | 'texts' }) {
     retry={() => { records.reload(); products.reload(); }} />;
   const groups = [
     { name: 'Main pages', items: Object.entries(pages).map(([key, path]) => ({ key, label: humanize(key), path, published: true })) },
-    { name: 'Product pages', items: products.data.map(({ slug, name, published }) => ({ key: 'services.' + slug, label: name, path: '/' + slug, published })) },
+    // Draft products have no page on the site, so they are not listed.
+    { name: 'Service pages', items: products.data.filter(({ published }) => published).map(({ slug, name, published }) => ({ key: 'services.' + slug, label: name, path: '/' + slug, published })) },
   ];
   const chosen = groups.flatMap(({ items }) => items).find(({ key }) => key === page) || groups[0].items[0];
   const row = records.data.find(({ page: key, locale: lang }) => key === chosen.key && lang === locale);
@@ -90,11 +94,45 @@ export function SEOPageEditor({ mode }: { mode: 'metadata' | 'texts' }) {
           {chosen.published && <a href={localPath(chosen.path, locale)} className={secondary} target="_blank" rel="noreferrer">View page <ArrowUpRight size={14} /></a>}
         </div>
       </div>
+      {mode === 'metadata' && chosen.key.startsWith('services.') &&
+        <PageAddress key={chosen.key} slug={chosen.key.slice('services.'.length)} onMoved={(slug) => {
+          products.reload(); records.reload(); setPage('services.' + slug);
+        }} />}
       {mode === 'metadata' ?
         <MetadataForm key={chosen.key + locale} page={chosen} locale={locale} row={row} onSave={onSave} /> :
         <PageTextForm key={chosen.key + locale} page={chosen} locale={locale} row={row} onSave={onSave} />}
     </div>
   </div>;
+}
+
+/** The address of a service page. Changing it keeps the page's SEO settings and redirects the old address permanently. */
+function PageAddress({ slug, onMoved }: { slug: string; onMoved: (slug: string) => void }) {
+  const action = useAction();
+  const [value, setValue] = useState(slug);
+  const clean = value.trim();
+  const valid = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(clean) && clean.length <= 100;
+  const save = (event: FormEvent) => {
+    event.preventDefault();
+    if (!window.confirm('Move this page from /' + slug + ' to /' + clean + '? The old address will redirect to the new one in every language.')) return;
+    action.run(async () => {
+      await api('admin/seo/pages/' + slug + '/address', { method: 'PUT', data: { slug: clean } });
+      onMoved(clean);
+    }, 'Address changed. The old address now redirects to the new one.');
+  };
+  return <form onSubmit={save} className={panel + ' space-y-3'}>
+    <div>
+      <h3 className="font-semibold">Page address</h3>
+      <p className="text-sm text-slate-600">Lowercase Latin letters, numbers and hyphens. The Russian and English pages use the same address under /ru and /en.</p>
+    </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-sm text-slate-500">911service.am/</span>
+      <input className={field + ' min-w-56 flex-1'} value={value} maxLength={100} spellCheck={false} onChange={(e) => setValue(e.target.value.toLowerCase())}
+        aria-invalid={!valid} aria-label="Page address" />
+      <button className={primary} disabled={!valid || clean === slug || action.busy}>Change address</button>
+    </div>
+    {!valid && <p className="text-sm text-amber-700">Use lowercase Latin letters, numbers and single hyphens.</p>}
+    <Notice error={action.error} done={action.done} />
+  </form>;
 }
 
 type EditorProps = { page: PageChoice; locale: Lang; row?: SEO; onSave: (edited: Partial<SEO>) => void };

@@ -21,14 +21,35 @@ export const hy = {
     },
     footer: {
       tagline: 'Կենցաղային տեխնիկայի վերանորոգում, էլեկտրիկի ծառայություններ և տեսահսկման համակարգեր Երևանում։',
-      servicesTitle: 'Ծառայություններ',
-      companyTitle: 'Ընկերություն',
-      contactTitle: 'Կապ',
       hours: 'Երկ–Շբթ 9:00–21:00, Կիր 10:00–18:00',
       location: 'Երևան, Հայաստան',
       rights: 'Բոլոր իրավունքները պաշտպանված են։',
-      terms: 'Օգտագործման պայմաններ',
-      privacy: 'Գաղտնիության քաղաքականություն',
+    },
+  },
+
+  // Header and footer menus, edited in Admin → SEO → Navigation. A menu link to "services" opens the services list.
+  navigation: {
+    home: 'Գլխավոր',
+    menu: [
+      { label: 'Ծառայություններ', href: 'services' },
+      { label: 'Մեր մասին', href: '/about' },
+      { label: 'Բլոգ', href: '/blog' },
+      { label: 'Կապ', href: '/contact' },
+    ],
+    request: { label: 'Ներկայացնել հայտ', href: '/contact#request' },
+    // Menu names for services, by slug; a service not listed here shows its page name.
+    serviceLabels: [{ slug: '', label: '' }].slice(0, 0),
+    footer: {
+      servicesTitle: 'Ծառայություններ',
+      companyTitle: 'Ընկերություն',
+      contactTitle: 'Կապ',
+      links: [
+        { label: 'Մեր մասին', href: '/about' },
+        { label: 'Բլոգ', href: '/blog' },
+        { label: 'Կապ', href: '/contact' },
+        { label: 'Օգտագործման պայմաններ', href: '/terms' },
+        { label: 'Գաղտնիության քաղաքականություն', href: '/privacy' },
+      ],
     },
   },
 

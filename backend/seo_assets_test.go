@@ -180,4 +180,42 @@ func TestSEOAssets(t *testing.T) {
 		`{"fromPath":"/old-about","toPath":"/about","statusCode":302,"enabled":false}`, 200)
 	call("GET", "/api/public/redirect?path=%2Fold-about", "", 404)
 	call("DELETE", redirectURL, "", 200)
+
+	// Moving a service page keeps its SEO settings and redirects the old addresses, with no chain left behind.
+	call("PUT", "/api/admin/seo/services.kofei-aparatneri-veranorogum/en", `{"title":"Coffee machine repair in Yerevan","description":"Repairs at home."}`, 200)
+	call("PUT", "/api/admin/seo/pages/kofei-aparatneri-veranorogum/address", `{"slug":"about"}`, 422)
+	call("PUT", "/api/admin/seo/pages/kofei-aparatneri-veranorogum/address", `{"slug":"Bad Slug"}`, 422)
+	call("PUT", "/api/admin/seo/pages/kofei-aparatneri-veranorogum/address", `{"slug":"elektriki-carayutyun"}`, 409)
+	call("PUT", "/api/admin/seo/pages/no-such-page/address", `{"slug":"another-page"}`, 404)
+	call("PUT", "/api/admin/seo/pages/kofei-aparatneri-veranorogum/address", `{"slug":"surch-meqenaner"}`, 200)
+	for from, to := range map[string]string{"/kofei-aparatneri-veranorogum": "/surch-meqenaner", "/en/kofei-aparatneri-veranorogum": "/en/surch-meqenaner",
+		"/services/coffee-machine": "/surch-meqenaner"} {
+		if found := call("GET", "/api/public/redirect?path="+url.QueryEscape(from), "", 200); !strings.Contains(found.Body.String(), `"`+to+`"`) {
+			t.Fatalf("expected %s to redirect to %s: %s", from, to, found.Body)
+		}
+	}
+	if seo := call("GET", "/api/public/seo?page=services.surch-meqenaner", "", 200); !strings.Contains(seo.Body.String(), "Coffee machine repair in Yerevan") {
+		t.Fatalf("expected the SEO settings to follow the page: %s", seo.Body)
+	}
+	call("PUT", "/api/admin/seo/pages/surch-meqenaner/address", `{"slug":"kofei-aparatneri-veranorogum"}`, 200)
+	call("GET", "/api/public/redirect?path=%2Fkofei-aparatneri-veranorogum", "", 404)
+
+	// The header and footer menus.
+	nav := `{"home":"Home","menu":[{"label":"Repairs","href":"services"},{"label":"Prices","href":"/contact#request"},{"label":"Partner","href":"https://example.com/"}],
+	  "request":{"label":"Book","href":"/contact#request"},"serviceLabels":[{"slug":"kofei-aparatneri-veranorogum","label":"Coffee"}],
+	  "footer":{"servicesTitle":"S","companyTitle":"C","contactTitle":"K","links":[{"label":"Terms","href":"/terms"}]}}`
+	call("PUT", "/api/admin/navigation/en", nav, 200)
+	if site := call("GET", "/api/public/site/en", "", 200); !strings.Contains(site.Body.String(), `"label":"Repairs"`) || !strings.Contains(site.Body.String(), `"label":"Coffee"`) {
+		t.Fatalf("expected the saved menus: %s", site.Body)
+	}
+	for _, bad := range []string{
+		strings.Replace(nav, `"href":"https://example.com/"`, `"href":"javascript:alert(1)"`, 1),
+		strings.Replace(nav, `"href":"https://example.com/"`, `"href":"//evil.example"`, 1),
+		strings.Replace(nav, `"label":"Repairs"`, `"label":" "`, 1),
+		strings.Replace(nav, `"links":[{"label":"Terms","href":"/terms"}]`, `"links":[{"label":"Terms","href":"services"}]`, 1),
+		strings.Replace(nav, `"slug":"kofei-aparatneri-veranorogum"`, `"slug":"Not a slug"`, 1),
+	} {
+		call("PUT", "/api/admin/navigation/en", bad, 422)
+	}
+	call("PUT", "/api/admin/navigation/xx", nav, 404)
 }

@@ -63,7 +63,7 @@ export default function JsonLd({ page, locale, content, settings, seo, products,
   };
   const graph: object[] = [business, website];
   if (page !== 'home') {
-    const crumbs = [{ name: content.ui.nav.home, url: pageURL('home', locale) }];
+    const crumbs = [{ name: content.navigation.home, url: pageURL('home', locale) }];
     if (product) crumbs.push({ name: product.translations[locale].name, url: pageURL(page, locale) });
     else crumbs.push({ name: pageName || pageCopy(page, content).name, url: pageURL(page, locale) });
     crumbs.push(...extraCrumbs);

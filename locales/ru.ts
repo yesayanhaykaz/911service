@@ -21,14 +21,35 @@ export const ru = {
     },
     footer: {
       tagline: 'Ремонт бытовой техники, услуги электрика и системы видеонаблюдения в Ереване.',
-      servicesTitle: 'Услуги',
-      companyTitle: 'Компания',
-      contactTitle: 'Контакты',
       hours: 'Пн–Сб 9:00–21:00, Вс 10:00–18:00',
       location: 'Ереван, Армения',
       rights: 'Все права защищены.',
-      terms: 'Условия использования',
-      privacy: 'Политика конфиденциальности',
+    },
+  },
+
+  // Header and footer menus, edited in Admin → SEO → Navigation. A menu link to "services" opens the services list.
+  navigation: {
+    home: 'Главная',
+    menu: [
+      { label: 'Услуги', href: 'services' },
+      { label: 'О нас', href: '/about' },
+      { label: 'Блог', href: '/blog' },
+      { label: 'Контакты', href: '/contact' },
+    ],
+    request: { label: 'Оставить заявку', href: '/contact#request' },
+    // Menu names for services, by slug; a service not listed here shows its page name.
+    serviceLabels: [{ slug: '', label: '' }].slice(0, 0),
+    footer: {
+      servicesTitle: 'Услуги',
+      companyTitle: 'Компания',
+      contactTitle: 'Контакты',
+      links: [
+        { label: 'О нас', href: '/about' },
+        { label: 'Блог', href: '/blog' },
+        { label: 'Контакты', href: '/contact' },
+        { label: 'Условия использования', href: '/terms' },
+        { label: 'Политика конфиденциальности', href: '/privacy' },
+      ],
     },
   },
 

@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react';
 import LocalizedLink from './LocalizedLink';
+import MenuLink, { serviceLabel } from './site/MenuLink';
 import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
 import { CookieSettingsButton } from '@/components/Tracking';
 import { servicePath } from '@/lib/site';
@@ -11,13 +12,7 @@ export default function Footer() {
   const { t, lang, settings, products } = useLang();
   const wa = useWhatsApp();
   const f = t.ui.footer;
-  const company = [
-    { href: '/about', label: t.ui.nav.about },
-    { href: '/blog', label: t.ui.nav.blog },
-    { href: '/contact', label: t.ui.nav.contact },
-    { href: '/terms', label: f.terms },
-    { href: '/privacy', label: f.privacy },
-  ];
+  const nav = t.navigation.footer;
   return (
     <footer className="bg-[#0b1626] pb-28 pt-16 text-neutral-400 lg:pb-12">
       <div className="shell">
@@ -30,25 +25,25 @@ export default function Footer() {
             <p className="mt-5 max-w-xs text-[15px] leading-7">{f.tagline}</p>
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-white">{f.servicesTitle}</h2>
+            <h2 className="text-sm font-semibold text-white">{nav.servicesTitle}</h2>
             <ul className="mt-4 space-y-3 text-[15px]">
               {products.map((product) => (
                 <li key={product.slug}>
-                  <LocalizedLink href={servicePath(product.slug)} className="transition-colors hover:text-white">{product.translations[lang].name}</LocalizedLink>
+                  <LocalizedLink href={servicePath(product.slug)} className="transition-colors hover:text-white">{serviceLabel(t, product, lang)}</LocalizedLink>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-white">{f.companyTitle}</h2>
+            <h2 className="text-sm font-semibold text-white">{nav.companyTitle}</h2>
             <ul className="mt-4 space-y-3 text-[15px]">
-              {company.map(({ href, label }) => (
-                <li key={href}><LocalizedLink href={href} className="transition-colors hover:text-white">{label}</LocalizedLink></li>
+              {nav.links.map(({ href, label }) => (
+                <li key={href + label}><MenuLink href={href} className="transition-colors hover:text-white">{label}</MenuLink></li>
               ))}
             </ul>
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-white">{f.contactTitle}</h2>
+            <h2 className="text-sm font-semibold text-white">{nav.contactTitle}</h2>
             <ul className="mt-4 space-y-3 text-[15px]">
               <li><a href={'tel:' + settings.phone} className="inline-flex items-center gap-2.5 font-semibold text-white hover:text-blue-300">
                 <Phone className="h-4 w-4" aria-hidden />{settings.phoneLabel}</a></li>

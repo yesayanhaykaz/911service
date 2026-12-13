@@ -94,6 +94,8 @@ func newApp(db *pgxpool.Pool, origin string, secure bool, proxy ...bool) http.Ha
 	m.HandleFunc("PUT /api/admin/post-categories/{id}", a.require("seo", a.updatePostCategory))
 	m.HandleFunc("DELETE /api/admin/post-categories/{id}", a.require("seo", a.deletePostCategory))
 	m.HandleFunc("GET /api/admin/seo/pages", a.require("seo", a.seoPages))
+	m.HandleFunc("PUT /api/admin/seo/pages/{slug}/address", a.require("seo", a.changeServiceAddress))
+	m.HandleFunc("PUT /api/admin/navigation/{locale}", a.require("seo", a.updateNavigation))
 	m.HandleFunc("GET /api/admin/seo/overrides", a.require("seo", a.listSEOOverrides))
 	m.HandleFunc("PUT /api/admin/seo/indexing", a.require("seoSettings", a.updateIndexing))
 	m.HandleFunc("GET /api/admin/seo/settings", a.require("seoSettings", a.getSEOSettings))

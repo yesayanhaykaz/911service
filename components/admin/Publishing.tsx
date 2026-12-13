@@ -18,7 +18,7 @@ export function Content() {
   const [locale, setLocale] = useState<Lang>('hy');
   const [section, setSection] = useState('home');
   const { data, error, reload, update } = useData<SiteData>('public/site/' + locale);
-  const sections = Object.entries(data?.content || {}).filter(([key]) => !['lang', 'langLabel'].includes(key));
+  const sections = Object.entries(data?.content || {}).filter(([key]) => !['lang', 'langLabel', 'navigation'].includes(key));
   return <div className="space-y-5">
     <div className="flex flex-wrap items-end gap-4">
       <LanguageSelect value={locale} onChange={setLocale} />

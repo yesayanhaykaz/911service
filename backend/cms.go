@@ -125,7 +125,8 @@ func writeCMS(w http.ResponseWriter, r *http.Request, a *app, u staff, action, t
 
 func (a *app) updateContent(w http.ResponseWriter, r *http.Request, u staff) {
 	locale, section := r.PathValue("locale"), r.PathValue("section")
-	if !validLocale(locale) || section == "lang" {
+	if !validLocale(locale) || section == "lang" || section == "navigation" {
+		// The menus have their own editor and checks in the SEO workspace.
 		problem(w, 404, "Content section not found")
 		return
 	}

@@ -49,7 +49,8 @@ export default async function PublicLayout({ children, params }: {
   const postSections = listingPages.filter((page) => posts.some((post) => post.kind === kindOfSegment(page) && post.translations[locale]?.title));
   const trackers = trackersOf(seo);
   return (
-    <html lang={locale} className="scroll-smooth">
+    // Smooth scrolling is for in-page links only; Next.js turns it off while changing pages, so a new page opens at the top.
+    <html lang={locale} data-scroll-behavior="smooth">
       <head>
         {/* A boolean, not an empty string: text inside <head> breaks hydration and drops the page styles. */}
         {!!(trackers.ga4 || trackers.gtm) && <script dangerouslySetInnerHTML={{ __html: consentDefaults }} />}
