@@ -80,6 +80,14 @@ export function trackersOf(s: SEOSettings): Trackers {
   return { ga4: s.ga4, gtm: s.gtm, metaPixel: s.metaPixel, tiktokPixel: s.tiktokPixel, yandexMetrica: s.yandexMetrica, clarity: s.clarity, serverEvents: s.serverEvents };
 }
 
+// Google Analytics counts visits to the live domain only, not localhost, previews or other hosts.
+const GA4_HOST = '911service.am';
+
+export function trackersForHost(s: SEOSettings, host: string | null): Trackers {
+  const trackers = trackersOf(s);
+  return host?.toLowerCase().replace(/:\d+$/, '') === GA4_HOST ? trackers : { ...trackers, ga4: '' };
+}
+
 export function hasTrackers(t: Trackers) {
   return Boolean(t.ga4 || t.gtm || t.metaPixel || t.tiktokPixel || t.yandexMetrica || t.clarity);
 }
@@ -152,7 +160,16 @@ export function excludedFromSitemap(url: string, patterns: string[] | null) {
   return patterns.some((pattern) => pattern.endsWith('*') ? path.startsWith(pattern.slice(0, -1)) : path === pattern || path === pattern.replace(/\/$/, ''));
 }
 
-// Google Consent Mode v2 defaults, rendered before any Google tag can load.
+// Google Consent Mode v2 defaults, rendered before any Google tag can load. A returning visitor's
+// saved choice (see components/Tracking.tsx) is applied here too, so the first page view has it.
 export const consentDefaults = "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;" +
   "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'," +
-  "functionality_storage:'granted',security_storage:'granted',wait_for_update:500});gtag('set','ads_data_redaction',true);";
+  "functionality_storage:'granted',security_storage:'granted',wait_for_update:500});gtag('set','ads_data_redaction',true);" +
+  "(function(){var m=document.cookie.match(/(?:^|; )site_consent=a([01])\\.m([01])(?:;|$)/);if(!m)return;" +
+  "var a=m[1]==='1'?'granted':'denied',d=m[2]==='1'?'granted':'denied';" +
+  "gtag('consent','update',{analytics_storage:a,ad_storage:d,ad_user_data:d,ad_personalization:d});})();";
+
+// The standard gtag.js snippet. Search Console verifies ownership by finding it in the <head> of the page source.
+export const ga4ScriptURL = (id: string) => 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+export const ga4Snippet = (id: string) =>
+  "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\n\ngtag('config', '" + encodeURIComponent(id) + "');";

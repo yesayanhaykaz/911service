@@ -100,15 +100,10 @@ function inline(code: string) {
   document.head.appendChild(el);
 }
 
-// Vendor snippets are injected only after consent. IDs are validated by the API and JSON-encoded here.
+// GA4 is rendered in <head> by the public layout and follows Consent Mode; other vendor snippets are injected only after consent. IDs are validated by the API and JSON-encoded here.
 function loadTags(t: Trackers, consent: Consent) {
   const id = (value: string) => JSON.stringify(value);
   if (t.ga4 || t.gtm) consentUpdate(consent);
-  if (t.ga4 && consent.analytics) once('ga4', () => {
-    script('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(t.ga4));
-    gtag('js', new Date());
-    gtag('config', t.ga4);
-  });
   if (t.gtm && (consent.analytics || consent.marketing)) once('gtm', () => {
     const win = w();
     win.dataLayer = win.dataLayer || [];

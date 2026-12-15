@@ -271,7 +271,7 @@ const trackerFields = [
 function Tracking({ draft, set, view, error }: SectionProps) {
   const s = view.status, env = view.env;
   return <Section id="tracking" title="Analytics & ad pixels"
-    intro="Tags load only after the visitor accepts the matching cookie category. Google Consent Mode v2 starts with everything denied. The cookie banner appears only when at least one tag is set, and each tag’s domains are added to the Content-Security-Policy automatically.">
+    intro="Google Analytics 4 is in the page source on 911service.am and sets no cookies until the visitor accepts analytics. Other tags load only after the visitor accepts the matching cookie category. Google Consent Mode v2 starts with everything denied. The cookie banner appears only when at least one tag is set, and each tag’s domains are added to the Content-Security-Policy automatically.">
     <div className="grid gap-5 md:grid-cols-2">
       {trackerFields.map(({ name, label, placeholder, kind }) => <Input key={name} name={name} label={label} mono placeholder={placeholder}
         value={draft[name]} onChange={(v) => set(name, v)} error={error} status={s[name]} envValue={env[name]} hint={'Consent category: ' + kind} />)}

@@ -1,15 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { contentSecurityPolicy, emptySEOSettings, loadSEOSettings, trackersOf, type SEOSettings } from '@/lib/seo-settings';
+import { contentSecurityPolicy, emptySEOSettings, loadSEOSettings, trackersForHost, type SEOSettings } from '@/lib/seo-settings';
 
 async function settings(): Promise<SEOSettings | undefined> {
   try { return await loadSEOSettings(); }
   catch { return undefined; }
 }
 
-function secure(response: NextResponse, config: SEOSettings | undefined) {
+function secure(request: NextRequest, response: NextResponse, config: SEOSettings | undefined) {
   // Development needs eval for fast refresh, so the policy applies to production builds.
   if (process.env.NODE_ENV === 'production') {
-    response.headers.set('Content-Security-Policy', contentSecurityPolicy(trackersOf(config || emptySEOSettings)));
+    response.headers.set('Content-Security-Policy', contentSecurityPolicy(trackersForHost(config || emptySEOSettings, request.headers.get('host'))));
   }
   if (config?.hideSite) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return response;
@@ -17,7 +17,7 @@ function secure(response: NextResponse, config: SEOSettings | undefined) {
 
 export async function proxy(request: NextRequest) {
   const config = await settings();
-  if (request.method !== 'GET' && request.method !== 'HEAD') return secure(NextResponse.next(), config);
+  if (request.method !== 'GET' && request.method !== 'HEAD') return secure(request, NextResponse.next(), config);
 
   // Verification files, the OpenAI challenge and the IndexNow key are served at their exact paths.
   const file = config?.files.find(({ path }) => path === request.nextUrl.pathname);
@@ -46,7 +46,7 @@ export async function proxy(request: NextRequest) {
   } catch {
     // Keep serving the original URL if the redirect service is unavailable.
   }
-  return secure(NextResponse.next(), config);
+  return secure(request, NextResponse.next(), config);
 }
 
 export const config = {
