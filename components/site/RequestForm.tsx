@@ -5,6 +5,7 @@ import { ArrowRight, CircleCheck, ImagePlus, Loader2, MessageCircle, X } from 'l
 import LocalizedLink from '@/components/LocalizedLink';
 import { useLang, useWhatsApp } from '@/contexts/LanguageContext';
 import { eventId, serverTracking, trackLead } from '@/components/Tracking';
+import { track } from '@/components/Analytics';
 
 const MAX_PHOTOS = 3;
 // The API accepts photos up to 240 KB, which keeps a request within the proxy's upload limit.
@@ -121,6 +122,8 @@ export default function RequestForm({ defaultService, compact = false }: { defau
       phone: /^\+?[0-9() -]{7,32}$/.test(phone.trim()) && digits.length >= 8 && digits.length <= 15 ? undefined : f.phoneError,
     };
     setFieldErrors(errors);
+    if (errors.device) track('form_error', { l: 'device', g: 'request' });
+    if (errors.phone) track('form_error', { l: 'phone', g: 'request' });
     if (errors.device || errors.phone) return;
     setStatus('sending');
     setError('');
@@ -136,11 +139,12 @@ export default function RequestForm({ defaultService, compact = false }: { defau
         body: JSON.stringify({ ...data, requestKey: key, tracking: serverTracking(leadEvent) }),
         signal: AbortSignal.timeout(15000),
       });
-      if (response.status === 503) { setError(f.unavailable); setStatus('idle'); return; }
+      if (response.status === 503) { track('form_error', { l: 'unavailable', g: 'request' }); setError(f.unavailable); setStatus('idle'); return; }
       if (!response.ok) throw new Error('Request failed');
       const { id } = await response.json() as { id: number };
       // Same event id as the server-side Conversions API event, so Meta counts one lead.
       trackLead(leadEvent);
+      track('lead', { g: String(id), l: deviceLabel.slice(0, 120), v: photos.length });
       let failed = false;
       for (const photo of photos) {
         try {
@@ -156,6 +160,7 @@ export default function RequestForm({ defaultService, compact = false }: { defau
       setNumber(id);
       setStatus('done');
     } catch {
+      track('form_error', { l: 'server', g: 'request' });
       setError(f.error);
       setStatus('idle');
     }
@@ -195,7 +200,7 @@ export default function RequestForm({ defaultService, compact = false }: { defau
 
   const id = (name: string) => ids + name;
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
+    <form onSubmit={submit} noValidate data-form="request" className="space-y-5">
       <div className={compact ? 'grid gap-5' : 'grid gap-5 sm:grid-cols-2'}>
         <div className="sm:col-span-2">
           <label htmlFor={id('device')} className="field-label">{f.device}</label>

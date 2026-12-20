@@ -17,7 +17,7 @@ export default function ServicePage({ product, faqs }: { product: Product; faqs:
   const others = products.filter(({ slug }) => slug !== product.slug);
   return (
     <>
-      <section className="relative overflow-hidden pb-16 pt-28 sm:pb-24 sm:pt-36">
+      <section data-zone="hero" className="relative overflow-hidden pb-16 pt-28 sm:pb-24 sm:pt-36">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[480px] bg-[radial-gradient(55%_60%_at_80%_0%,rgba(37,99,235,0.10),transparent_70%)]" />
         <div className="shell">
           <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm text-neutral-500">

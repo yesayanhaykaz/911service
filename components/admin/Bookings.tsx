@@ -10,7 +10,15 @@ type Status = keyof typeof statuses;
 type Booking = {
   id: number; name: string; phone: string; device: string; fault: string; address: string; problem: string; locale: string;
   status: Status; notes: string; created_at: string; version: string; photos: number[];
+  visit?: { id: string; channel: string; referrer: string; source: string; campaign: string; landing: string; pageviews: number; engaged_ms: number; device: string; visits: number } | null;
 };
+const channelNames: Record<string, string> = {
+  direct: 'Direct', organic: 'Organic search', paid_search: 'Paid search', social: 'Social', paid_social: 'Paid social', referral: 'Referral',
+  email: 'Email', ai: 'AI assistant', maps: 'Maps', sms: 'SMS', qr: 'QR code', campaign: 'Campaign',
+};
+function visitSource(v: NonNullable<Booking['visit']>) {
+  return (channelNames[v.channel] || v.channel) + (v.referrer ? ' · ' + v.referrer : v.source ? ' · ' + v.source : '') + (v.campaign ? ' · ' + v.campaign : '');
+}
 const style: Record<Status, string> = {
   new: 'bg-blue-100 text-blue-900', confirmed: 'bg-violet-100 text-violet-900',
   in_repair: 'bg-amber-100 text-amber-900', completed: 'bg-emerald-100 text-emerald-900',
@@ -51,7 +59,7 @@ export function Bookings() {
             {data.map((row) => <tr key={row.id} className={active?.id === row.id ? 'bg-blue-50' : 'hover:bg-slate-50'}>
               <td className="px-4 py-3"><button type="button" className="text-left font-semibold text-blue-800 hover:underline"
                 onClick={() => setSelected(row.id)}>#{row.id} · {row.name || row.phone}</button>
-                <div className="mt-1 text-xs text-slate-600">{row.locale.toUpperCase()}{row.photos?.length ? ' · ' + row.photos.length + ' photo' + (row.photos.length > 1 ? 's' : '') : ''}</div>
+                <div className="mt-1 text-xs text-slate-600">{row.visit && <span title="Where this customer came from">{visitSource(row.visit)} · </span>}{row.locale.toUpperCase()}{row.photos?.length ? ' · ' + row.photos.length + ' photo' + (row.photos.length > 1 ? 's' : '') : ''}</div>
               </td>
               <td className="px-4 py-3">{row.device || '—'}{row.fault && <div className="mt-1 text-xs text-slate-600">{row.fault}</div>}</td>
               <td className="whitespace-nowrap px-4 py-3"><span className={'rounded-full px-2.5 py-1 text-xs font-medium ' + style[row.status]}>{statuses[row.status]}</span></td>
@@ -90,6 +98,11 @@ function BookingDetail({ booking, onSave, onClose }: { booking: Booking; onSave:
       <div><dt className="text-slate-500">Problem type</dt><dd className="font-semibold">{booking.fault || '—'}</dd></div>
       <div><dt className="text-slate-500">Address</dt><dd className="font-semibold">{booking.address || '—'}</dd></div>
     </dl>
+    {booking.visit && <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+      <span className="font-semibold">Came from {visitSource(booking.visit)}</span> · landed on {booking.visit.landing || '/'} · {booking.visit.pageviews} pages ·{' '}
+      {Math.round(booking.visit.engaged_ms / 1000)}s active · {booking.visit.device}{booking.visit.visits > 1 ? ' · visit #' + booking.visit.visits : ''}
+      {' '}<a className="font-medium text-blue-700 hover:underline" href={'/admin/analytics/visitors/' + booking.visit.id}>See the full visit</a>
+    </p>}
     <p className="whitespace-pre-wrap text-sm text-slate-600">{booking.problem || 'No problem description provided.'}</p>
     {!!booking.photos?.length && <div className="flex flex-wrap gap-3">
       {booking.photos.map((photo) => {

@@ -186,7 +186,11 @@ func (a *app) listBookings(w http.ResponseWriter, r *http.Request, _ staff) {
 	}
 	rowsJSON(w, r, a.db, `SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY id DESC),'[]') FROM
  (SELECT id,name,phone,device,fault,address,problem,locale,status,notes,created_at,updated_at,updated_at::text AS version,
-  ARRAY(SELECT p.id FROM booking_photos p WHERE p.booking_id=bookings.id ORDER BY p.id) AS photos FROM bookings WHERE ($1='' OR status=$1) AND ($2::bigint=0 OR id<$2) ORDER BY id DESC LIMIT 50) x`, status, before)
+  ARRAY(SELECT p.id FROM booking_photos p WHERE p.booking_id=bookings.id ORDER BY p.id) AS photos,
+  (SELECT jsonb_build_object('id',a.id,'channel',a.channel,'referrer',a.referrer_host,'source',a.utm_source,'campaign',a.utm_campaign,'landing',a.landing,
+    'pageviews',a.pageviews,'engaged_ms',a.engaged_ms,'device',a.device,'started_at',a.started_at,
+    'visits',(SELECT count(*) FROM analytics_sessions v WHERE v.visitor=a.visitor AND v.started_at<=a.started_at))
+    FROM analytics_sessions a WHERE a.booking_id=bookings.id LIMIT 1) AS visit FROM bookings WHERE ($1='' OR status=$1) AND ($2::bigint=0 OR id<$2) ORDER BY id DESC LIMIT 50) x`, status, before)
 }
 func (a *app) updateBooking(w http.ResponseWriter, r *http.Request, u staff) {
 	id, ok := parseID(w, r)

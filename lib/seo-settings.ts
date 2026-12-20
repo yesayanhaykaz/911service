@@ -139,7 +139,7 @@ export function contentSecurityPolicy(t: Trackers) {
     'frame-src https://www.google.com' + s.frame,
     "worker-src 'self' blob:",
     "object-src 'none'",
-    "frame-ancestors 'none'",
+    "frame-ancestors 'self'",
     "base-uri 'self'",
     "form-action 'self'",
   ].join('; ');

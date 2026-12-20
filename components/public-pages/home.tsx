@@ -14,7 +14,7 @@ function Hero() {
   const hero = t.home.hero;
   const shown = products.slice(0, 3);
   return (
-    <section className="relative overflow-hidden pb-16 pt-32 sm:pb-24 sm:pt-40">
+    <section data-zone="hero" className="relative overflow-hidden pb-16 pt-32 sm:pb-24 sm:pt-40">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_60%_at_70%_0%,rgba(37,99,235,0.10),transparent_70%)]" />
       <div className="shell grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <div>
@@ -60,7 +60,7 @@ function Services() {
   const { t, products } = useLang();
   const s = t.home.services;
   return (
-    <section id="services" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="services" data-zone="services" className="scroll-mt-24 py-20 sm:py-28">
       <div className="shell">
         <SectionHeader eyebrow={s.eyebrow} title={s.title} lead={s.subtitle} />
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">

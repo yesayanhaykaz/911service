@@ -27,7 +27,7 @@ export default function LanguageSwitcher() {
 
   const current = langs.find((item) => item.code === lang)!;
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" data-lang-switch>
       <button type="button" onClick={() => setOpen((value) => !value)} aria-haspopup="listbox" aria-expanded={open}
         aria-label={current.native}
         className="inline-flex h-10 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-neutral-700 transition-colors hover:bg-neutral-100">

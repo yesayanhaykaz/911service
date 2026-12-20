@@ -31,7 +31,8 @@ module.exports = {
       { source: '/:path*', headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'X-Frame-Options', value: 'DENY' },
+        // SAMEORIGIN lets the admin click heatmap frame public pages; /admin itself is DENY below.
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       ] },
       // Public pages get a Content-Security-Policy from proxy.ts that includes configured tag hosts.
@@ -40,6 +41,7 @@ module.exports = {
           key: 'Content-Security-Policy',
           value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
         }] : []),
+        { key: 'X-Frame-Options', value: 'DENY' },
         { key: 'Cache-Control', value: 'private, no-store' },
         { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
       ] },

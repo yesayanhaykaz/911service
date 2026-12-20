@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { usePathname } from 'next/navigation';
 import type { Lang } from '@/locales';
 import type { Trackers } from '@/lib/seo-settings';
+import { track } from '@/components/Analytics';
 
 type Consent = { analytics: boolean; marketing: boolean };
 type Fn = ((...args: unknown[]) => void) & Record<string, unknown>;
@@ -233,6 +234,7 @@ export function ConsentProvider({ trackers, lang, children }: { trackers: Tracke
     const effective = { analytics: next.analytics && analyticsTags, marketing: next.marketing && marketingTags };
     const revoked = consent && ((consent.analytics && !effective.analytics) || (consent.marketing && !effective.marketing));
     writeConsent(effective);
+    track('consent', { l: effective.analytics && effective.marketing ? 'accept_all' : !effective.analytics && !effective.marketing ? 'reject_all' : 'custom' });
     setShowBanner(false);
     setDetails(false);
     if (revoked) {

@@ -92,7 +92,9 @@ func cleanExpired(ctx context.Context, db *pgxpool.Pool) {
 	ticker := time.NewTicker(time.Hour)
 	defer ticker.Stop()
 	for {
-		if _, err := db.Exec(ctx, "DELETE FROM sessions WHERE expires_at<=now(); DELETE FROM request_limits WHERE expires_at<=now()"); err != nil && ctx.Err() == nil {
+		if _, err := db.Exec(ctx, "DELETE FROM sessions WHERE expires_at<=now(); DELETE FROM request_limits WHERE expires_at<=now()"+
+			"; DELETE FROM analytics_salts WHERE day < (now() AT TIME ZONE 'Asia/Yerevan')::date"+
+			"; DELETE FROM analytics_sessions WHERE started_at < now() - interval '400 days'"); err != nil && ctx.Err() == nil {
 			slog.Warn("expired authentication data cleanup failed")
 		}
 		select {

@@ -3,9 +3,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, ClipboardList, FileText, Globe, KeyRound, LogOut, Newspaper, Package, Radar, ScanSearch, Search, Settings as SettingsIcon, Shield, Users } from 'lucide-react';
+import { ArrowUpRight, BarChart3, ClipboardList, FileText, Globe, KeyRound, LogOut, Newspaper, Package, Radar, ScanSearch, Search, Settings as SettingsIcon, Shield, Users } from 'lucide-react';
 import { APIError, api, field, formData, Label, Loading, Notice, panel, primary, roles, secondary, useAction, type Staff } from './shared';
 import { Bookings } from './Bookings';
+import { Analytics } from './analytics/Analytics';
 import { Content, SiteSettings } from './Publishing';
 import { Posts } from './Posts';
 import { Products } from './Products';
@@ -14,6 +15,7 @@ import { SEOSettings } from './SEOSettings';
 import { StaffAccounts, Audit } from './Staff';
 
 const sections = [
+  { id: 'analytics', path: '/admin/analytics', group: 'Insights', label: 'Analytics', icon: BarChart3, access: ['admin', 'seo'] },
   { id: 'products', path: '/admin/products', group: 'Operations', label: 'Products', icon: Package, access: ['admin'] },
   { id: 'bookings', path: '/admin/bookings', group: 'Operations', label: 'Repair requests', icon: ClipboardList, access: ['admin', 'operator'] },
   { id: 'content', path: '/admin/content', group: 'Content', label: 'Site content', icon: FileText, access: ['admin', 'editor'] },
@@ -87,7 +89,7 @@ function Console({ user, onLogout }: { user: Staff; onLogout: () => void }) {
   const hasAccess = navigation.some(({ id }) => id === section);
   const logout = useAction();
   const views = {
-    products: <Products />, bookings: <Bookings />, content: <Content />, posts: <Posts />, seo: <SEOWorkspace canManageSettings={user.role === 'admin' || user.role === 'seo'} />,
+    analytics: <Analytics />, products: <Products />, bookings: <Bookings />, content: <Content />, posts: <Posts />, seo: <SEOWorkspace canManageSettings={user.role === 'admin' || user.role === 'seo'} />,
     texts: <SEOPageEditor mode="texts" />, seoSettings: <SEOSettings />, settings: <SiteSettings />,
     staff: <StaffAccounts user={user} />, audit: <Audit />, account: <Account user={user} onLogout={onLogout} />,
   };

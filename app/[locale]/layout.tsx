@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import StickyCallButton from '@/components/StickyCallButton';
 import { ConsentProvider } from '@/components/Tracking';
+import Analytics from '@/components/Analytics';
 import { isLanguage } from '@/lib/site';
 import { loadCatalog, loadPostsSafe, loadSite } from '@/lib/public-api';
 import { kindOfSegment, listingPages } from '@/lib/posts';
@@ -65,6 +66,7 @@ export default async function PublicLayout({ children, params }: {
             <main>{children}</main>
             <Footer />
             <StickyCallButton />
+            <Analytics lang={locale} />
           </ConsentProvider>
         </LanguageProvider>
       </body>
