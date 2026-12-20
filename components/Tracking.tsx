@@ -114,8 +114,10 @@ function loadTags(t: Trackers, consent: Consent) {
   if (t.yandexMetrica && consent.analytics) once('ym', () => inline(
     '(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();' +
     'k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})' +
-    '(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");' +
-    'ym(' + Number(t.yandexMetrica) + ',"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});'));
+    '(window,document,"script","https://mc.yandex.ru/metrika/tag.js?id=' + Number(t.yandexMetrica) + '","ym");' +
+    // Options from the counter's own install code: Webvisor session replay and e-commerce from the GTM dataLayer.
+    'ym(' + Number(t.yandexMetrica) + ',"init",{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",' +
+    'referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});'));
   if (t.clarity && consent.analytics) once('clarity', () => inline(
     '(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};' +
     't=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})' +
